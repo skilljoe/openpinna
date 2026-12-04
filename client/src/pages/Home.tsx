@@ -30,7 +30,7 @@ export default function Home() {
             <p className="hero-deck">OpenPinna gives public safety professionals real-time access to the law, policy and procedures that apply to the moment in front of them. Clearer decisions on the street mean fairer outcomes for the people they serve.</p>
             <div className="hero-actions"><a className="button button-light" href="#contact">Book a pilot briefing <ArrowDownRight size={17} aria-hidden /></a><FilmButton /></div>
             <p className="hero-proof">Built in Toronto with input from legal, community and technology partners.</p>
-            <div className="hero-evidence-cue"><span>PUBLIC RECORD LEDGER</span><strong>North American cities</strong><small>Official records · every figure linked to its source · gaps labelled</small></div>
+            <div className="hero-evidence-cue"><span>PUBLIC RECORD LEDGER</span><strong>North American cities</strong><small>Official records, reported figures and estimates · each one labelled</small></div>
           </div>
           <div className="hero-annotation"><span className="annotation-line" /><span>Built for officers, departments, and communities that need guidance they can examine.</span></div>
         </div>
