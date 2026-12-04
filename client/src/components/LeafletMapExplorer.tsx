@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { MapContainer, Marker, TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { ArrowUpRight, Info, LocateFixed, Minus, Plus, Search, X } from 'lucide-react';
+import { ArrowUpRight, Info, LocateFixed, Minus, Plus, Search, X, ArrowRight } from 'lucide-react';
 import { ATLAS_AS_OF_LABEL as asOf, KIND_EXPLAINER, KIND_LABEL, atlasPlaces, countryName, figureMoney, headline, headlineFigure, placeName, type AtlasPlace, type Country, type Figure } from '@/lib/atlas';
 
 const continentCenter: L.LatLngTuple = [43, -100];
@@ -90,7 +90,7 @@ export function LeafletMapExplorer() {
         {others.length > 0 && <div className="evidence-others"><p className="evidence-others-title">Other figures for {selected.label}</p><ul>{others.map((f) => <li key={`${f.source}-${f.amount}`}><span className={`kind-chip kind-${f.kind}`}>{KIND_LABEL[f.kind]}</span><strong>{figureMoney(f)}</strong><span>{f.measure} · {f.period}</span><SourceLink figure={f} /></li>)}</ul></div>}
         <div className="evidence-caveat"><Info size={16} aria-hidden /><span>{KIND_EXPLAINER[top.kind]} Each figure measures something different over a different period, so figures are never added up or ranked. Checked {asOf}.</span></div>
         <button type="button" className="focus-location" onClick={() => focus(selected)}><LocateFixed size={15} aria-hidden /> Focus on {selected.label}</button>
-        <a className="text-link" href="/data#method">How we source figures <ArrowUpRight size={15} aria-hidden /></a>
+        <a className="text-link" href="/data#method">How we source figures <ArrowRight size={15} aria-hidden /></a>
       </aside>
     </div>
   </div>;

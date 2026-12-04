@@ -1,7 +1,7 @@
 // Shared header: public wayfinding plus a separate lane to the Evidence System sign-in.
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'wouter';
-import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { Menu, X, ArrowRight } from 'lucide-react';
 import { FilmButton } from '@/components/FilmDialog';
 import { ASSETS } from '@/lib/site';
 
@@ -39,7 +39,7 @@ export function SiteHeader() {
         </nav>
         <div className="header-actions">
           <FilmButton className="header-video" label="Watch the film" />
-          <Link href="/evidence" className="portal-link">Evidence System <ArrowUpRight size={15} aria-hidden /></Link>
+          <Link href="/evidence" className="portal-link">Evidence System <ArrowRight size={15} aria-hidden /></Link>
         </div>
         <button ref={toggle} type="button" className="menu-toggle" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(!open)}>
           {open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
@@ -48,7 +48,7 @@ export function SiteHeader() {
       {open && <nav id="mobile-nav" className="mobile-nav shell" aria-label="Mobile navigation">
         {navItems.map(([label, href]) => <Link key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>)}
         <FilmButton className="mobile-film" label="Watch the film" />
-        <Link href="/evidence" onClick={() => setOpen(false)}>Evidence System sign-in <ArrowUpRight size={15} aria-hidden /></Link>
+        <Link href="/evidence" onClick={() => setOpen(false)}>Evidence System sign-in <ArrowRight size={15} aria-hidden /></Link>
       </nav>}
     </header>
   );

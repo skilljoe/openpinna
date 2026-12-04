@@ -1,6 +1,6 @@
 // Journal index, journal articles, and the Privacy, Terms and Security pages, all rendered
 // from Markdown in /content inside the shared header and footer.
-import { ArrowLeft, ArrowUpRight, FileWarning } from 'lucide-react';
+import { ArrowLeft, FileWarning, ArrowRight } from 'lucide-react';
 import { Link, useParams } from 'wouter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -28,7 +28,7 @@ export function JournalIndex() {
       <p className="eyebrow">The Pinna Journal</p>
       <h1>Data &amp; Public Safety</h1>
       <p className="content-lede">Short essays on making public safety data understandable, governed and useful, for officers, departments and the communities they serve.</p>
-      <ol className="journal-list">{journal.map((d) => <li key={d.slug}><Link href={`/journal/${d.slug}`}><span>{d.series}</span><strong>{d.title}</strong><small>{d.description}</small><em>Read <ArrowUpRight size={14} aria-hidden /></em></Link></li>)}</ol>
+      <ol className="journal-list">{journal.map((d) => <li key={d.slug}><Link href={`/journal/${d.slug}`}><span>{d.series}</span><strong>{d.title}</strong><small>{d.description}</small><em>Read <ArrowRight size={14} aria-hidden /></em></Link></li>)}</ol>
     </section>
   </Shell>;
 }
@@ -41,7 +41,7 @@ export function JournalArticle() {
   const next = journal[(i + 1) % journal.length];
   return <Shell>
     <Article doc={doc} back={<Link className="text-link content-back" href="/journal"><ArrowLeft size={15} aria-hidden /> All essays</Link>} />
-    <nav className="shell content-next" aria-label="Next essay"><span>Next essay</span><Link href={`/journal/${next.slug}`}>{next.title} <ArrowUpRight size={15} aria-hidden /></Link></nav>
+    <nav className="shell content-next" aria-label="Next essay"><span>Next essay</span><Link href={`/journal/${next.slug}`}>{next.title} <ArrowRight size={15} aria-hidden /></Link></nav>
   </Shell>;
 }
 
