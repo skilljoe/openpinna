@@ -46,10 +46,10 @@ This is the full plan for applying the December 2026 site audit. Nothing in it r
 8. **Legal pages.** Done: `/privacy`, `/terms`, `/security`. Privacy and Terms show a draft note until legal review is complete; remove `status: draft...` from their front matter to take it off.
 9. **Shared layout.** Done on public pages: shared header and footer, skip link, Escape closes the menu. The Evidence System keeps its own focused header.
 10. **Film.** Done: plays in a dialog.
-11. **Meta.** Done: per-route title, description, canonical and share tags in each route's own HTML, Organization JSON-LD, generated sitemap. Still needed: the favicon and apple-touch-icon from the OpenPinna mark, and the 1200x630 share image at `/og/openpinna-1200x630.jpg`.
-12. **Production build.** Done: Manus plugins removed, Evidence pages load on demand. Still to do: render page body text into the HTML at build time (each route currently gets its own metadata, with the body rendered in the browser), and WebP/AVIF images at 1x and 2x.
+11. **Meta.** Done: per-route title, description, canonical and share tags in each route's own HTML, Organization JSON-LD, generated sitemap, favicon and touch icon from the OpenPinna mark, and the 1200x630 share card at `/og/openpinna-1200x630.jpg`.
+12. **Production build.** Done: Manus plugins removed, Evidence pages load on demand, fonts self-hosted (no Google Fonts in the CSP). Still to do: render page body text into the HTML at build time (each route currently gets its own metadata, with the body rendered in the browser), and WebP/AVIF images at 1x and 2x.
 13. **Analytics.** Ready: set `VITE_CF_ANALYTICS_TOKEN` and the build adds the Cloudflare Web Analytics beacon.
-14. **Images.** The photos and logo go in `client/public/brand/` (see its README). They come from the Manus export.
+14. **Images.** Logo and mark are in `client/public/brand/`, taken from the pitch deck's embedded logo. The hero, community and evidence photos and the North America outline still need to come from the Manus export (see that folder's README).
 
 ## Step 3: Cloudflare Pages
 
