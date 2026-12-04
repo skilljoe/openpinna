@@ -1,0 +1,39 @@
+{
+  "heading": "What departments will be able to see next.",
+  "label": "Planned capabilities. Not live yet. Each will use only governed, authorized data.",
+  "cards": [
+    {
+      "title": "Frequently accessed policies",
+      "body": "See which policies officers look up most, by shift, unit and season, so training and quick-reference material go where they are used."
+    },
+    {
+      "title": "Common areas of uncertainty",
+      "body": "Find the situations where officers most often ask for clarification, such as consent searches or mental-health calls, before they turn into complaints."
+    },
+    {
+      "title": "Training signals",
+      "body": "Spot topics where questions rise after a policy change or a new hire cohort, and schedule refresher training while it still helps."
+    },
+    {
+      "title": "Repeated policy questions",
+      "body": "Group questions that keep coming back in different words, so policy owners can rewrite the passage that keeps confusing people."
+    },
+    {
+      "title": "Changes in information demand",
+      "body": "Track how demand shifts after new legislation, a court ruling or a public event, and update guidance before the next shift needs it."
+    },
+    {
+      "title": "Operational trends",
+      "body": "Compare question volume by call type and time of day to plan supervision and support for the hours when decisions are hardest."
+    },
+    {
+      "title": "Knowledge gaps across teams",
+      "body": "See where one division asks about a procedure far more than others, a sign that local practice or briefing has drifted."
+    },
+    {
+      "title": "Areas where policies may need clarification",
+      "body": "Flag passages that produce conflicting answers or frequent follow-up questions, with the exact wording, for review by policy and legal staff."
+    }
+  ],
+  "footnote": "Insights will be reported in aggregate, never tied to an individual officer for discipline, and available only to people with an authorized role."
+}
