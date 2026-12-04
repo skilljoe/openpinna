@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /evidence
 
-Sitemap: https://openpinna.com/sitemap.xml
+Sitemap: https://openpinna.ca/sitemap.xml

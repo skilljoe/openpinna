@@ -1,7 +1,7 @@
 # openpinna
 OpenPinna: Open-source incident response and automated records assistant for law enforcement. Real-time voice copilot with CJIS-compliant, air-gapped deployment and jurisdictional customization.
 
-## Website (openpinna.com)
+## Website (openpinna.ca)
 
 See [docs/DEPLOY.md](docs/DEPLOY.md) for hosting, the Evidence System database, forms, and the launch checklist.
 

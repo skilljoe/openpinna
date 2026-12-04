@@ -8,8 +8,8 @@ const env: Env = {
   SUPABASE_URL: "https://ref.supabase.co",
   SUPABASE_SECRET_KEY: "sb_secret_test",
   RESEND_API_KEY: "re_test",
-  NOTIFY_TO: "hello@openpinna.com",
-  NOTIFY_FROM: "OpenPinna <forms@openpinna.com>",
+  NOTIFY_TO: "hello@openpinna.ca",
+  NOTIFY_FROM: "OpenPinna <forms@openpinna.ca>",
 };
 const opts = {
   table: "inquiries",
@@ -32,7 +32,7 @@ function fakeFetch(turnstileOk = true, dbOk = true) {
   return { f: f as typeof fetch, calls };
 }
 const req = (body: unknown) =>
-  new Request("https://openpinna.com/api/contact", {
+  new Request("https://openpinna.ca/api/contact", {
     method: "POST",
     headers: { "content-type": "application/json", "CF-Connecting-IP": "203.0.113.9" },
     body: JSON.stringify(body),
@@ -99,6 +99,6 @@ test("HTML in fields is escaped in the notification email", async () => {
 });
 
 test("GET is not allowed", async () => {
-  const res = await handleForm(new Request("https://openpinna.com/api/contact"), env, opts);
+  const res = await handleForm(new Request("https://openpinna.ca/api/contact"), env, opts);
   assert.equal(res.status, 405);
 });

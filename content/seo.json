@@ -1,15 +1,15 @@
 {
-  "site": "https://openpinna.com",
+  "site": "https://openpinna.ca",
   "organization": {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "OpenPinna",
-    "url": "https://openpinna.com",
-    "logo": "https://openpinna.com/brand/openpinna-mark.png",
+    "url": "https://openpinna.ca",
+    "logo": "https://openpinna.ca/brand/openpinna-mark.png",
     "description": "Public-interest technology that helps officers make better-informed decisions and helps communities get fairer, more consistent outcomes.",
     "foundingLocation": { "@type": "Place", "name": "Toronto, Ontario, Canada" },
     "founder": { "@type": "Person", "name": "Joel Callou" },
-    "email": "hello@openpinna.com",
+    "email": "hello@openpinna.ca",
     "sameAs": ["https://www.linkedin.com/company/openpinna", "https://vimeo.com/946742789"]
   },
   "routes": {
@@ -19,8 +19,8 @@
     "/evidence": { "title": "Evidence System sign-in | OpenPinna", "description": "Secure, invite-only workspace for authorized OpenPinna users." },
     "/journal": { "title": "Data & Public Safety journal | OpenPinna", "description": "Essays on making public safety data understandable, governed and useful." },
     "/privacy": { "title": "Privacy Policy | OpenPinna", "description": "How OpenPinna collects, uses, protects and deletes personal information." },
-    "/terms": { "title": "Terms of Use | OpenPinna", "description": "Terms for using openpinna.com and the OpenPinna Evidence System." },
+    "/terms": { "title": "Terms of Use | OpenPinna", "description": "Terms for using openpinna.ca and the OpenPinna Evidence System." },
     "/security": { "title": "Security | OpenPinna", "description": "Access control, integrity and data protection in the OpenPinna Evidence System." }
   },
-  "ogImage": { "url": "https://openpinna.com/og/openpinna-1200x630.jpg", "width": 1200, "height": 630 }
+  "ogImage": { "url": "https://openpinna.ca/og/openpinna-1200x630.jpg", "width": 1200, "height": 630 }
 }

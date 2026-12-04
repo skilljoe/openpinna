@@ -1,6 +1,6 @@
 ---
 title: Terms of Use
-description: The terms that apply when you use openpinna.com and the OpenPinna Evidence System.
+description: The terms that apply when you use openpinna.ca and the OpenPinna Evidence System.
 status: draft for legal review before publishing
 ---
 
@@ -8,7 +8,7 @@ status: draft for legal review before publishing
 
 Last updated: [publish date]
 
-By using openpinna.com you agree to these terms.
+By using openpinna.ca you agree to these terms.
 
 ## Informational guidance, not legal advice
 
@@ -40,4 +40,4 @@ These terms are governed by the laws of Ontario and the federal laws of Canada t
 
 ## Contact
 
-hello@openpinna.com
+hello@openpinna.ca
