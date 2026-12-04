@@ -1,0 +1,132 @@
+// Shared server-side handling for public forms (contact and access requests).
+// Runs as a Cloudflare Pages Function. Secrets live in Cloudflare environment
+// variables and never reach the browser.
+
+export interface Env {
+  TURNSTILE_SECRET_KEY: string;
+  SUPABASE_URL: string; // https://<ref>.supabase.co
+  SUPABASE_SECRET_KEY: string; // sb_secret_... (server only)
+  RESEND_API_KEY: string;
+  NOTIFY_TO: string; // e.g. hello@openpinna.com
+  NOTIFY_FROM: string; // e.g. OpenPinna <forms@openpinna.com>
+}
+
+export type Field = { name: string; max: number; required?: boolean; email?: boolean };
+
+export class FormError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+export function clean(input: Record<string, unknown>, fields: Field[]): Record<string, string | null> {
+  const out: Record<string, string | null> = {};
+  for (const f of fields) {
+    const raw = input[f.name];
+    const v = typeof raw === "string" ? raw.trim() : "";
+    if (!v) {
+      if (f.required) throw new FormError(400, `Please fill in ${f.name.replace("_", " ")}.`);
+      out[f.name] = null;
+      continue;
+    }
+    if (v.length > f.max) throw new FormError(400, `${f.name} is too long (max ${f.max} characters).`);
+    if (f.email && !EMAIL_RE.test(v)) throw new FormError(400, "Please enter a valid email address.");
+    out[f.name] = v;
+  }
+  return out;
+}
+
+export async function readBody(request: Request): Promise<Record<string, unknown>> {
+  const type = request.headers.get("content-type") || "";
+  if (type.includes("application/json")) return (await request.json()) as Record<string, unknown>;
+  if (type.includes("form")) return Object.fromEntries((await request.formData()).entries());
+  throw new FormError(415, "Unsupported content type.");
+}
+
+export async function verifyTurnstile(env: Env, token: unknown, ip: string | null, fetcher = fetch) {
+  if (typeof token !== "string" || !token) throw new FormError(400, "Please complete the verification check.");
+  const body = new FormData();
+  body.append("secret", env.TURNSTILE_SECRET_KEY);
+  body.append("response", token);
+  if (ip) body.append("remoteip", ip);
+  const res = await fetcher("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
+  const data = (await res.json()) as { success?: boolean };
+  if (!data.success) throw new FormError(403, "Verification failed. Please try again.");
+}
+
+export async function hashIp(ip: string | null): Promise<string | null> {
+  if (!ip) return null;
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`openpinna:${ip}`));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export async function insertRow(env: Env, table: string, row: Record<string, unknown>, fetcher = fetch) {
+  const res = await fetcher(`${env.SUPABASE_URL}/rest/v1/${table}`, {
+    method: "POST",
+    headers: {
+      apikey: env.SUPABASE_SECRET_KEY,
+      "Content-Type": "application/json",
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify(row),
+  });
+  if (!res.ok) throw new FormError(502, "We could not save your message. Please try again shortly.");
+}
+
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+export async function notify(env: Env, subject: string, row: Record<string, unknown>, replyTo: string, fetcher = fetch) {
+  const lines = Object.entries(row)
+    .filter(([k, v]) => v && k !== "source_ip_hash")
+    .map(([k, v]) => `<tr><th align="left">${esc(k)}</th><td>${esc(String(v))}</td></tr>`)
+    .join("");
+  const res = await fetcher("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: env.NOTIFY_FROM,
+      to: [env.NOTIFY_TO],
+      reply_to: replyTo,
+      subject,
+      html: `<table cellpadding="6">${lines}</table>`,
+    }),
+  });
+  // The submission is already stored; a failed notification must not lose it.
+  return res.ok;
+}
+
+export function json(status: number, body: unknown) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
+}
+
+export async function handleForm(
+  request: Request,
+  env: Env,
+  opts: { table: string; fields: Field[]; subject: (row: Record<string, string | null>) => string },
+  fetcher = fetch,
+): Promise<Response> {
+  if (request.method !== "POST") return json(405, { error: "Method not allowed." });
+  try {
+    const body = await readBody(request);
+    // Honeypot: real people never fill the hidden "website" field.
+    if (typeof body.website === "string" && body.website.trim()) return json(200, { ok: true });
+    const ip = request.headers.get("CF-Connecting-IP");
+    await verifyTurnstile(env, body["cf-turnstile-response"], ip, fetcher);
+    const row: Record<string, unknown> = clean(body, opts.fields);
+    if (opts.table === "inquiries") row.source_ip_hash = await hashIp(ip);
+    await insertRow(env, opts.table, row, fetcher);
+    const emailed = await notify(env, opts.subject(row as Record<string, string | null>), row, String(row.email), fetcher);
+    return json(200, { ok: true, emailed });
+  } catch (e) {
+    if (e instanceof FormError) return json(e.status, { error: e.message });
+    return json(500, { error: "Something went wrong. Please try again." });
+  }
+}

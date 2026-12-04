@@ -1,0 +1,26 @@
+{
+  "site": "https://openpinna.com",
+  "organization": {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "OpenPinna",
+    "url": "https://openpinna.com",
+    "logo": "https://openpinna.com/brand/openpinna-logo-512.png",
+    "description": "Public-interest technology that helps officers make better-informed decisions and helps communities get fairer, more consistent outcomes.",
+    "foundingLocation": { "@type": "Place", "name": "Toronto, Ontario, Canada" },
+    "founder": { "@type": "Person", "name": "Joel Callou" },
+    "email": "hello@openpinna.com",
+    "sameAs": ["https://www.linkedin.com/company/openpinna", "https://vimeo.com/946742789"]
+  },
+  "routes": {
+    "/": { "title": "OpenPinna | Better guidance for officers. Greater trust for communities.", "description": "OpenPinna gives public safety professionals real-time access to the law, policy and procedures that apply, so decisions are clearer and outcomes fairer." },
+    "/about": { "title": "About OpenPinna | Founded in Toronto", "description": "Why OpenPinna exists, who founded it, and the goals behind public-interest AI guidance for public safety." },
+    "/data": { "title": "The business case for prevention | OpenPinna", "description": "Model what preventable incidents cost an agency, using public records and your own inputs, with every assumption visible." },
+    "/evidence": { "title": "Evidence System sign-in | OpenPinna", "description": "Secure, invite-only workspace for authorized OpenPinna users." },
+    "/journal": { "title": "Data & Public Safety journal | OpenPinna", "description": "Essays on making public safety data understandable, governed and useful." },
+    "/privacy": { "title": "Privacy Policy | OpenPinna", "description": "How OpenPinna collects, uses, protects and deletes personal information." },
+    "/terms": { "title": "Terms of Use | OpenPinna", "description": "Terms for using openpinna.com and the OpenPinna Evidence System." },
+    "/security": { "title": "Security | OpenPinna", "description": "Access control, integrity and data protection in the OpenPinna Evidence System." }
+  },
+  "ogImage": { "url": "https://openpinna.com/og/openpinna-1200x630.jpg", "width": 1200, "height": 630 }
+}
