@@ -1,5 +1,7 @@
 # Not part of the website deployment. The FastAPI prototype in backend/ would
-# otherwise make Vercel try to build a Python app.
+# otherwise make Vercel try to build a Python app. services/ holds the integrity
+# worker, which runs on a container host, not Vercel: a Vercel project with its
+# Root Directory under services/ or backend/ cannot build (see docs/DEPLOY.md).
 backend
 supabase
 docs
