@@ -1,8 +1,10 @@
-// After `vite build`: writes dist/public/<route>/index.html for every public route with that
-// route's title, description, canonical URL and share tags, so each URL returns 200 with the
-// right metadata on Vercel. Also writes sitemap.xml from the same route list.
+// After `vite build` and the SSR build: writes dist/public/<route>/index.html for every route with
+// that route's title, description, canonical URL and share tags, and, for public pages, the page
+// itself rendered to HTML so its full text is readable without running scripts. Evidence System
+// pages stay empty and render in the browser. Also writes sitemap.xml from the same route list.
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { allRoutes, headTags, metaFor, type ArticleMeta, type SeoConfig } from '../client/src/lib/routeMeta.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -17,12 +19,20 @@ const articles: ArticleMeta[] = fs.readdirSync(path.join(root, 'content/journal'
 
 const template = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
 if (!template.includes('<!-- route-head:start -->')) throw new Error('index.html is missing the route-head markers');
+const ROOT_DIV = '<div id="root"></div>';
+if (!template.includes(ROOT_DIV)) throw new Error('index.html is missing an empty root element');
+const { render } = await import(pathToFileURL(path.join(root, 'dist/server/entry-server.js')).href) as { render: (url: string) => string };
 
 const routes = allRoutes(seo, articles);
 for (const route of routes) {
   const meta = metaFor(route, seo, articles);
   if (!meta) throw new Error(`No metadata for ${route}`);
-  const html = template.replace(/<!-- route-head:start -->[\s\S]*?<!-- route-head:end -->/, headTags(meta, seo));
+  let html = template.replace(/<!-- route-head:start -->[\s\S]*?<!-- route-head:end -->/, headTags(meta, seo));
+  if (!route.startsWith('/evidence')) {
+    const body = render(route);
+    if (body.length < 200) throw new Error(`Prerendered body for ${route} is suspiciously short`);
+    html = html.replace(ROOT_DIV, () => `<div id="root">${body}</div>`);
+  }
   const file = route === '/' ? path.join(out, 'index.html') : path.join(out, route.slice(1), 'index.html');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, html);

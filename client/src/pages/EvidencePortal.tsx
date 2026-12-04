@@ -1,10 +1,11 @@
 // Evidence System entry: invite-only sign-in with a required second step (TOTP).
 // Access is enforced by Supabase Auth and database row-level security, not by this page.
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { Link, useLocation } from 'wouter';
 import { ArrowLeft, ArrowUpRight, KeyRound, LockKeyhole, ShieldCheck, ArrowRight } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { evidenceConfigured, hasVerifiedSession, nextMfaStep, requestPasswordReset, signIn, verifyCode, type SignInResult } from '@/lib/evidenceApi';
-import { ASSETS, SUPPORT_EMAIL } from '@/lib/site';
+import { SUPPORT_EMAIL } from '@/lib/site';
 
 type Stage =
   | { name: 'password' }
@@ -52,7 +53,7 @@ export default function EvidencePortal() {
   };
 
   return <div className="portal-page">
-    <header className="portal-header"><Link href="/" className="portal-brand"><img src={ASSETS.logo} alt="OpenPinna home" /></Link><nav aria-label="Evidence System"><a href="#security">Security</a><a href="#access">Access</a><a href={`mailto:${SUPPORT_EMAIL}`}>Support <ArrowUpRight size={14} aria-hidden /></a></nav><Link href="/" className="portal-exit"><ArrowLeft size={15} aria-hidden /> Return to public site</Link></header>
+    <header className="portal-header"><Link href="/" className="portal-brand"><ResponsiveImage name="logo" sizes="150px" alt="OpenPinna home" priority /></Link><nav aria-label="Evidence System"><a href="#security">Security</a><a href="#access">Access</a><a href={`mailto:${SUPPORT_EMAIL}`}>Support <ArrowUpRight size={14} aria-hidden /></a></nav><Link href="/" className="portal-exit"><ArrowLeft size={15} aria-hidden /> Return to public site</Link></header>
     <main className="portal-main shell" id="access">
       <div className="portal-intro"><p className="eyebrow">Evidence System · Authorized workspace</p><h1>Keep guidance<br /><em>close to the moment.</em></h1><p>Authorized teams use the Evidence System to access approved reference knowledge, review case context, and keep a clear line between what is known, what is reported, and what still needs human review.</p><div className="portal-evidence-strip"><span>ACCESS STATE</span><strong>Invite-only access</strong><small>Two-step sign-in · organization isolation · audited access</small></div><div className="portal-status"><span className="status-pulse" /> {connected ? 'Accounts are issued by invitation to authorized organizations' : 'Pilot workspace: accounts open to approved organizations soon'}</div></div>
       <div className="portal-login">

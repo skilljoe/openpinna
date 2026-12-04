@@ -1,10 +1,11 @@
 // Evidence System workspace. Shows only what the database lets this member read
 // (their organizations, after two-step sign-in), and verifies each custody hash in the browser.
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Clock3, FileCheck2, FileText, Filter, LogOut, PlayCircle, Search, ShieldAlert, ShieldCheck, Sparkles, TriangleAlert, Video, X } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { actorNames, custodyFor, hasVerifiedSession, listEvidence, recordView, signOut, verifyChain, type CustodyEntry, type EvidenceItem, type LinkCheck } from "@/lib/evidenceApi";
-import { ASSETS, SUPPORT_EMAIL } from "@/lib/site";
+import { SUPPORT_EMAIL } from "@/lib/site";
 
 // Illustrative preview of the review tools that are still being built. Never real case data.
 const previewVideos = [
@@ -88,7 +89,7 @@ export default function EvidenceWorkspace() {
   function setTriggerState(title: string, state: TriggerState) { setTriggerStates((current) => ({ ...current, [title]: state })); }
 
   return <div className="portal-page">
-    <header className="portal-header"><Link href="/" className="portal-brand"><img src={ASSETS.logo} alt="OpenPinna home" /></Link><nav aria-label="Workspace"><a href="#workspace">Evidence</a><a href="#custody">Custody</a><a href={`mailto:${SUPPORT_EMAIL}`}>Support</a></nav><button className="portal-exit" type="button" onClick={logout}><LogOut size={15} aria-hidden /> Sign out</button></header>
+    <header className="portal-header"><Link href="/" className="portal-brand"><ResponsiveImage name="logo" sizes="150px" alt="OpenPinna home" priority /></Link><nav aria-label="Workspace"><a href="#workspace">Evidence</a><a href="#custody">Custody</a><a href={`mailto:${SUPPORT_EMAIL}`}>Support</a></nav><button className="portal-exit" type="button" onClick={logout}><LogOut size={15} aria-hidden /> Sign out</button></header>
 
     <main className="portal-main shell" id="workspace">
       <div className="portal-intro"><p className="eyebrow">Evidence System · Authorized workspace</p><h1>Context for<br /><em>human judgment.</em></h1><p>Review your organization's evidence and follow each item's history from intake through every authorized access. The database decides what you can see; this page only shows it.</p><div className="portal-status" role="status"><span className="status-pulse" /> {status}</div></div>

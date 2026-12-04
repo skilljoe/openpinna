@@ -8,11 +8,4 @@ export const FILM_URL = "https://vimeo.com/946742789";
 export const FILM_EMBED_URL = "https://player.vimeo.com/video/946742789?dnt=1";
 export const LINKEDIN_URL = "https://www.linkedin.com/company/openpinna";
 
-// Brand and photography files, served from client/public/brand/.
-// They replace the former /manus-storage/ paths, which only exist on Manus hosting.
-export const ASSETS = {
-  logo: "/brand/openpinna-logo.png",
-  hero: "/brand/openpinna-hero.webp",
-  community: "/brand/openpinna-community.webp",
-  evidence: "/brand/openpinna-evidence.webp",
-} as const;
+// Brand and photography files are listed in lib/photos.ts and served from client/public/brand/.

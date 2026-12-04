@@ -9,6 +9,8 @@ In place:
 
 - openpinna-hero.webp, openpinna-community.webp, openpinna-evidence.webp: the original photos, byte for byte as served by the live openpinna.ca (/manus-storage/ files of the same names with a .jpg extension, which were really WebP).
 
+- responsive/: AVIF and WebP copies of the photos and logo at several widths, built from the files above by `pnpm images` (scripts/images.ts). The site serves these; the originals stay as the fallback and the source. After replacing a photo, run `pnpm images` and commit the output.
+
 The Impact Atlas is an interactive Leaflet map on OpenStreetMap tiles. It needs no outline image.
 
 Brand rule: use supplied assets, authentic photography or clean brand graphics. No AI-looking imagery.

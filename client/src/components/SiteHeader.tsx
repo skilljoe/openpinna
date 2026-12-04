@@ -1,9 +1,9 @@
 // Shared header: public wayfinding plus a separate lane to the Evidence System sign-in.
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'wouter';
 import { Menu, X, ArrowRight } from 'lucide-react';
 import { FilmButton } from '@/components/FilmDialog';
-import { ASSETS } from '@/lib/site';
 
 const navItems: [string, string][] = [
   ['Platform', '/#services'],
@@ -32,7 +32,7 @@ export function SiteHeader() {
       <a className="skip-link" href="#main">Skip to content</a>
       <div className="shell header-inner">
         <Link href="/" className="brand" aria-label="OpenPinna home">
-          <img src={ASSETS.logo} alt="OpenPinna" width={148} height={40} />
+          <ResponsiveImage name="logo" sizes="160px" alt="OpenPinna" priority />
         </Link>
         <nav className="desktop-nav" aria-label="Primary navigation">
           {navItems.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}

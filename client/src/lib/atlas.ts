@@ -62,3 +62,6 @@ export const figureMoney = (f: Figure) => formatMoney(f.amount, f.currency, f.ap
 
 export const placeName = (p: AtlasPlace) => (p.state ? `${p.label}, ${p.state}` : p.label);
 export const headline = (p: AtlasPlace) => figureMoney(headlineFigure(p));
+
+// Opening view of the atlas map: all of North America.
+export const MAP_VIEW = { center: [43, -100] as [number, number], zoom: 3.7 };

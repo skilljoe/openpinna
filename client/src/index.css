@@ -45,7 +45,7 @@ p { color:var(--muted); }
 .menu-toggle { display:none; border:0; background:none; color:var(--ink); padding:8px; }
 .mobile-nav { display:none; }
 .hero-section { min-height:720px; position:relative; display:flex; align-items:flex-end; overflow:hidden; background:#25243a; color:white; }
-.hero-image { position:absolute; inset:0; background-image:url('/brand/openpinna-hero.webp'); background-size:cover; background-position:center; opacity:.8; }
+.hero-image { position:absolute; inset:0; background-image:url('/brand/responsive/hero-1920.webp'); background-size:cover; background-position:center; opacity:.8; }
 .hero-scrim { position:absolute; inset:0; background:linear-gradient(90deg,rgba(17,18,28,.92) 0%,rgba(17,18,28,.69) 42%,rgba(17,18,28,.1) 100%),linear-gradient(0deg,rgba(17,18,28,.63),transparent 62%); }
 .hero-content { position:relative; z-index:1; width:min(1180px,calc(100% - 48px)); padding:140px 0 62px; display:flex; justify-content:space-between; align-items:flex-end; gap:48px; }
 .hero-copy { max-width:790px; }
@@ -238,3 +238,9 @@ p { color:var(--muted); }
 /* Header: eight links plus the film and Evidence System actions fit on one line from 1228px, where the shell reaches full width. Below that, the menu button takes over. */
 .header-inner { gap:24px; }.brand { flex-shrink:0; }.desktop-nav { gap:14px; }.desktop-nav a,.header-video,.portal-link { white-space:nowrap; }
 @media (max-width:1227px) { .desktop-nav,.header-actions { display:none; }.menu-toggle { display:block; margin-left:auto; }.mobile-nav { display:flex; flex-direction:column; gap:14px; border-top:1px solid var(--line); padding-top:17px; padding-bottom:21px; }.mobile-nav a { display:flex; align-items:center; gap:6px; font-family:'Space Grotesk Variable','Space Grotesk',sans-serif; font-size:14px; font-weight:600; } }
+
+/* Responsive photos: <picture> adds no box of its own, so existing img rules apply unchanged.
+   The hero is a CSS background covering the full height on phones, so it needs about 1,200 CSS px
+   of width there as well as on desktop: 1440px at 1x, 1920px on high-density screens. */
+.responsive-picture { display:contents; }
+@supports (background-image: image-set(url('/a.avif') type('image/avif') 1x)) { .hero-image { background-image:image-set(url('/brand/responsive/hero-1440.avif') type('image/avif') 1x, url('/brand/responsive/hero-1920.avif') type('image/avif') 2x, url('/brand/responsive/hero-1440.webp') type('image/webp') 1x, url('/brand/responsive/hero-1920.webp') type('image/webp') 2x); } }
