@@ -1,0 +1,7 @@
+# Cinematic Editorial Integration Notes
+
+The referenced page’s defining direction is a cinematic editorial story page rather than a conventional blog post. Its visual language uses large typography, generous whitespace, subtle photography of people working with technology, and pull quotes distributed through the narrative. The central message is human capability augmented by technology, not humans being replaced by machines.
+
+OpenPinna adaptation: use this language to frame officers, communities, and accountable organizations as the protagonists. Integrate one editorial section between the data intelligence layer and the Evidence System/map narrative. Use a large pull quote, an asymmetric image-and-copy composition, and a human-centered sequence that connects context, guidance, and judgment. Avoid robots, glowing brains, circuit boards, humanoid AI, and clichéd futuristic imagery. Keep OpenPinna’s existing privacy, governance, authorized-data, and human-judgment boundaries intact.
+
+Suggested section concept: “Technology should sharpen human judgment.” Supporting copy should explain that OpenPinna is designed to reduce friction around trusted information while keeping responsibility with people. A three-part sequence can show “See the context,” “Surface the guidance,” and “Decide with care,” using editorial numbers and short explanatory paragraphs. The section should link to the Data anchor and Evidence System without making unsupported product claims.

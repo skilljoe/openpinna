@@ -5,7 +5,7 @@
     "@type": "Organization",
     "name": "OpenPinna",
     "url": "https://openpinna.com",
-    "logo": "https://openpinna.com/brand/openpinna-logo-512.png",
+    "logo": "https://openpinna.com/brand/openpinna-mark.png",
     "description": "Public-interest technology that helps officers make better-informed decisions and helps communities get fairer, more consistent outcomes.",
     "foundingLocation": { "@type": "Place", "name": "Toronto, Ontario, Canada" },
     "founder": { "@type": "Person", "name": "Joel Callou" },

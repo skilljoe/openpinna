@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /evidence/app
+Disallow: /evidence
 
 Sitemap: https://openpinna.com/sitemap.xml

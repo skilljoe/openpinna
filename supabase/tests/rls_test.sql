@@ -36,15 +36,19 @@ set role authenticated;
 select count(*) = 0 as no_mfa_no_access from public.evidence_items;
 reset role;
 
--- 3. Viewer with MFA can read but not insert.
+-- 3. Viewer with MFA can read, and their views are recorded, but they cannot add other events.
 select pg_temp.as_user('22222222-2222-2222-2222-222222222222','aal2');
 set role authenticated;
 select count(*) = 1 as viewer_reads from public.evidence_items;
+insert into public.custody_events (evidence_id, org_id, action, hash_signature) values
+ ('eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','VIEW','x');
+select actor_id = '22222222-2222-2222-2222-222222222222' as viewer_view_recorded
+from public.custody_events order by sequence desc limit 1;
 do $$ begin
   insert into public.custody_events (evidence_id, org_id, action, hash_signature) values
-   ('eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','VIEW','x');
-  raise exception 'FAIL viewer could insert';
-exception when insufficient_privilege then raise notice 'PASS viewer insert blocked';
+   ('eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','SEAL','x');
+  raise exception 'FAIL viewer could seal';
+exception when insufficient_privilege then raise notice 'PASS viewer non-view insert blocked';
 end $$;
 reset role;
 
@@ -97,6 +101,36 @@ exception when insufficient_privilege then raise notice 'PASS anon evidence bloc
 end $$;
 reset role;
 
--- 8. Audit log captured the writes.
+-- 8. Hashes are recomputable from the stored row alone, in any session time zone.
+set timezone = 'America/Toronto';
+select bool_and(hash_signature = encode(extensions.digest(
+         private.custody_hash_input(prev_hash, evidence_id, actor_id, action::text, note, created_at), 'sha256'), 'hex'))
+       as hashes_recompute
+from public.custody_events;
+reset timezone;
+
+-- 9. Custody events always need a signed-in actor.
+select set_config('request.jwt.claims', '{}', false);
+do $$ begin
+  insert into public.custody_events (evidence_id, org_id, action, hash_signature) values
+   ('eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','UPLOAD_VERIFIED','x');
+  raise exception 'FAIL custody event without actor';
+exception when not_null_violation then raise notice 'PASS custody event without actor rejected';
+end $$;
+
+-- 10. Colleagues' names are visible with MFA; other organizations' are not.
+update public.profiles set full_name = 'Inv A' where id = '11111111-1111-1111-1111-111111111111';
+update public.profiles set full_name = 'Admin B' where id = '33333333-3333-3333-3333-333333333333';
+select pg_temp.as_user('22222222-2222-2222-2222-222222222222','aal2');
+set role authenticated;
+select count(*) filter (where full_name = 'Inv A') = 1 and count(*) filter (where full_name = 'Admin B') = 0 as colleague_names_scoped
+from public.profiles;
+reset role;
+select pg_temp.as_user('22222222-2222-2222-2222-222222222222','aal1');
+set role authenticated;
+select count(*) = 1 as names_need_mfa from public.profiles;
+reset role;
+
+-- 11. Audit log captured the writes.
 select count(*) >= 3 as audit_rows from public.audit_log;
 select 'ALL CHECKS COMPLETED' as result;

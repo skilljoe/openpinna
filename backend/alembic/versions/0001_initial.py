@@ -1,0 +1,15 @@
+"""initial evidence system schema"""
+from alembic import op
+import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
+revision="0001_initial"; down_revision=None; branch_labels=None; depends_on=None
+def upgrade():
+    role=postgresql.ENUM("ADMIN","INVESTIGATOR","AUDITOR","READ_ONLY",name="role"); status=postgresql.ENUM("OPEN","IN_REVIEW","SEALED","ARCHIVED",name="casestatus"); action=postgresql.ENUM("ACCESS_ATTEMPT","VIEW","DOWNLOAD","EXPORT","PERMISSION_CHANGE","TAG_UPDATE",name="auditaction")
+    for e in (role,status,action): e.create(op.get_bind())
+    op.create_table("users",sa.Column("id",postgresql.UUID(as_uuid=True),primary_key=True),sa.Column("email",sa.String(320),nullable=False,unique=True),sa.Column("password_hash",sa.String(255),nullable=False),sa.Column("role",role,nullable=False),sa.Column("is_active",sa.Boolean(),nullable=False),sa.Column("created_at",sa.DateTime(timezone=True),nullable=False))
+    op.create_table("cases",sa.Column("id",postgresql.UUID(as_uuid=True),primary_key=True),sa.Column("case_number",sa.String(120),nullable=False,unique=True),sa.Column("title",sa.String(240),nullable=False),sa.Column("status",status,nullable=False),sa.Column("created_by",postgresql.UUID(as_uuid=True),sa.ForeignKey("users.id")),sa.Column("created_at",sa.DateTime(timezone=True),nullable=False))
+    op.create_table("evidence",sa.Column("id",postgresql.UUID(as_uuid=True),primary_key=True),sa.Column("case_id",postgresql.UUID(as_uuid=True),sa.ForeignKey("cases.id"),nullable=False),sa.Column("original_filename",sa.String(512),nullable=False),sa.Column("mime_type",sa.String(255),nullable=False),sa.Column("file_size",sa.Integer(),nullable=False),sa.Column("storage_uri",sa.String(1024),nullable=False,unique=True),sa.Column("sha256_hash",sa.String(64)),sa.Column("blake3_hash",sa.String(64)),sa.Column("source_device",sa.String(255)),sa.Column("timestamp_utc",sa.DateTime(timezone=True),nullable=False),sa.Column("retention_policy",sa.String(120),nullable=False),sa.Column("tags",postgresql.JSONB,nullable=False),sa.Column("worm_locked",sa.Boolean(),nullable=False),sa.Column("created_by",postgresql.UUID(as_uuid=True),sa.ForeignKey("users.id"),nullable=False))
+    op.create_table("chain_of_custody",sa.Column("id",postgresql.UUID(as_uuid=True),primary_key=True),sa.Column("sequence",sa.Integer(),nullable=False,unique=True),sa.Column("evidence_id",postgresql.UUID(as_uuid=True),sa.ForeignKey("evidence.id"),nullable=False),sa.Column("actor_id",postgresql.UUID(as_uuid=True),sa.ForeignKey("users.id")),sa.Column("action",action,nullable=False),sa.Column("ip_address",sa.String(64)),sa.Column("timestamp",sa.DateTime(timezone=True),nullable=False),sa.Column("hash_signature",sa.String(64),nullable=False),sa.Column("metadata_json",postgresql.JSONB,nullable=False))
+def downgrade():
+    for table in ("chain_of_custody","evidence","cases","users"): op.drop_table(table)
+    for name in ("auditaction","casestatus","role"): postgresql.ENUM(name=name).drop(op.get_bind())
