@@ -5,7 +5,10 @@ OpenPinna: Open-source incident response and automated records assistant for law
 
 See [docs/DEPLOY.md](docs/DEPLOY.md) for hosting, the Evidence System database, forms, and the launch checklist.
 
+Evidence System (cases, direct-to-storage uploads, independent integrity checks, hash-chained custody and audit): see [docs/EVIDENCE_SYSTEM.md](docs/EVIDENCE_SYSTEM.md).
+
 Tests:
 
-- Database access model: `supabase/tests/run_local.sh` (needs Postgres 16)
-- Form backend: `node --test --experimental-strip-types functions/_lib/forms.test.ts` (Node 22+)
+- Database access model, concurrency and upgrade: `pnpm test:db` (needs Postgres 16)
+- Unit tests (API, browser hash checks, integrity check): `pnpm test` (Node 22+)
+- End-to-end upload flow: `pnpm test:e2e` (Postgres 16 and `moto[server]`)
