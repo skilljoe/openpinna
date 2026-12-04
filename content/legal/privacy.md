@@ -8,11 +8,11 @@ status: draft for legal review before publishing
 
 Last updated: [publish date]
 
-OpenPinna ("we") builds guidance tools for public safety professionals. This policy explains what personal information we collect through openpinna.com and the OpenPinna Evidence System, why we collect it, and the choices you have. We follow Canada's Personal Information Protection and Electronic Documents Act (PIPEDA) and its ten fair information principles.
+OpenPinna ("we") builds guidance tools for public safety professionals. This policy explains what personal information we collect through openpinna.ca and the OpenPinna Evidence System, why we collect it, and the choices you have. We follow Canada's Personal Information Protection and Electronic Documents Act (PIPEDA) and its ten fair information principles.
 
 ## Who is responsible
 
-Our Privacy Officer is accountable for how we handle personal information. Contact: privacy@openpinna.com.
+Our Privacy Officer is accountable for how we handle personal information. Contact: privacy@openpinna.ca.
 
 ## What we collect and why
 
@@ -47,7 +47,7 @@ Data is encrypted in transit (TLS) and at rest. Access is limited by role, Evide
 
 ## Your rights
 
-You can ask to see the personal information we hold about you, to correct it, or to withdraw consent and have it deleted where law allows. Email privacy@openpinna.com and we will respond within 30 days. If you are not satisfied, you can complain to the Office of the Privacy Commissioner of Canada at priv.gc.ca.
+You can ask to see the personal information we hold about you, to correct it, or to withdraw consent and have it deleted where law allows. Email privacy@openpinna.ca and we will respond within 30 days. If you are not satisfied, you can complain to the Office of the Privacy Commissioner of Canada at priv.gc.ca.
 
 ## Changes
 

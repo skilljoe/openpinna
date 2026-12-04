@@ -8,8 +8,8 @@ export interface Env {
   SUPABASE_URL: string; // https://<ref>.supabase.co
   SUPABASE_SECRET_KEY: string; // sb_secret_... (server only)
   RESEND_API_KEY: string;
-  NOTIFY_TO: string; // e.g. hello@openpinna.com
-  NOTIFY_FROM: string; // e.g. OpenPinna <forms@openpinna.com>
+  NOTIFY_TO: string; // e.g. hello@openpinna.ca
+  NOTIFY_FROM: string; // e.g. OpenPinna <forms@openpinna.ca>
 }
 
 const ENV_KEYS = ["TURNSTILE_SECRET_KEY", "SUPABASE_URL", "SUPABASE_SECRET_KEY", "RESEND_API_KEY", "NOTIFY_TO", "NOTIFY_FROM"] as const;
@@ -18,7 +18,7 @@ const ENV_KEYS = ["TURNSTILE_SECRET_KEY", "SUPABASE_URL", "SUPABASE_SECRET_KEY",
 // fails loudly in the logs and politely for the visitor.
 export function readEnv(source: Record<string, string | undefined>): Env {
   const missing = ENV_KEYS.filter((k) => !source[k]);
-  if (missing.length) throw new FormError(503, "This form is not available yet. Please email hello@openpinna.com.", `Missing environment variables: ${missing.join(", ")}`);
+  if (missing.length) throw new FormError(503, "This form is not available yet. Please email hello@openpinna.ca.", `Missing environment variables: ${missing.join(", ")}`);
   return Object.fromEntries(ENV_KEYS.map((k) => [k, source[k]!])) as unknown as Env;
 }
 

@@ -5,7 +5,7 @@ description: How OpenPinna protects the Evidence System and the people who use i
 
 # Security
 
-Public-safety information needs careful handling. These are the controls in place today. If you are reviewing OpenPinna for procurement, email security@openpinna.com for our security questionnaire responses.
+Public-safety information needs careful handling. These are the controls in place today. If you are reviewing OpenPinna for procurement, email security@openpinna.ca for our security questionnaire responses.
 
 ## Access control
 
@@ -33,4 +33,4 @@ OpenPinna is in its pilot phase. We have not yet completed an independent penetr
 
 ## Report a vulnerability
 
-Email security@openpinna.com. We will acknowledge your report within 3 business days and will not take legal action against good-faith research that avoids privacy violations and service disruption.
+Email security@openpinna.ca. We will acknowledge your report within 3 business days and will not take legal action against good-faith research that avoids privacy violations and service disruption.
