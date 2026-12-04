@@ -1,7 +1,7 @@
 // Civic Signal Editorial component: structured data becomes useful only when governed, contextualized, and kept subordinate to human judgment.
 import { Link } from 'wouter';
 import { journal, insights } from '@/lib/content';
-import { ArrowUpRight, BarChart3, Check, Database, EyeOff, Fingerprint, LockKeyhole, ShieldCheck, Workflow } from 'lucide-react';
+import { BarChart3, Check, Database, EyeOff, Fingerprint, LockKeyhole, ShieldCheck, Workflow, ArrowRight } from 'lucide-react';
 
 const dataCategories = ['Department policies', 'Standard operating procedures', 'Legislation and case law', 'Training materials', 'Jurisdiction-specific guidance', 'Public safety information', 'Incident context', 'Authorized organizational data', 'Community-level information', 'Historical trends'];
 
@@ -27,6 +27,6 @@ export function DataIntelligenceSection() {
 
     <section className="privacy-section section-pad"><div className="shell privacy-grid"><div className="privacy-lead"><p className="eyebrow light">07 · Privacy by design</p><h2>Collect what is necessary.<br /><em>Protect what is sensitive.</em></h2><p>Explain how information is used. More data does not automatically mean better technology. OpenPinna’s data layer should be designed around clear governance, authorized sources, and accountable access.</p><div className="privacy-rule"><EyeOff size={18} /><span>Data should support accountability, not surveillance.</span></div></div><div className="privacy-principles">{privacyPrinciples.map(([title, text]) => <div className="privacy-principle" key={title}><LockKeyhole size={16} /><div><strong>{title}</strong><p>{text}</p></div></div>)}</div></div></section>
 
-    <section className="journal-section section-pad"><div className="shell"><div className="section-heading split-grid"><div><p className="eyebrow">08 · The Pinna Journal</p><h2>Data &amp; Public<br /><span>Safety.</span></h2></div><p className="section-aside">Short essays on making public safety data understandable, governed, and useful, without treating collection as the goal.</p></div><div className="journal-grid">{journal.map((doc) => <article className="journal-card" key={doc.slug}><span>{doc.series?.toUpperCase()}</span><h3>{doc.title}</h3><Link href={`/journal/${doc.slug}`} className="text-link">Read the essay <ArrowUpRight size={15} aria-hidden /></Link></article>)}</div></div></section>
+    <section className="journal-section section-pad"><div className="shell"><div className="section-heading split-grid"><div><p className="eyebrow">08 · The Pinna Journal</p><h2>Data &amp; Public<br /><span>Safety.</span></h2></div><p className="section-aside">Short essays on making public safety data understandable, governed, and useful, without treating collection as the goal.</p></div><div className="journal-grid">{journal.map((doc) => <article className="journal-card" key={doc.slug}><span>{doc.series?.toUpperCase()}</span><h3>{doc.title}</h3><Link href={`/journal/${doc.slug}`} className="text-link">Read the essay <ArrowRight size={15} aria-hidden /></Link></article>)}</div></div></section>
   </>;
 }

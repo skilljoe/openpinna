@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, BarChart3, Check, CircleAlert, Info, LockKeyhole, Scale, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BarChart3, Check, CircleAlert, Info, LockKeyhole, Scale, ShieldCheck, SlidersHorizontal, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 import { useMemo, useState } from "react";
 import { ATLAS_AS_OF_LABEL, formatMoney, placeName, verifiedPlaces } from "@/lib/atlas";
@@ -44,7 +44,7 @@ export default function DataPage() {
   return <div className="data-page">
     <SiteHeader />
     <main id="main">
-      <section className="data-hero"><div className="shell data-hero-grid"><div><p className="eyebrow">OpenPinna Data · editorial business case</p><h1>Make the cost<br /><em>visible.</em> Keep people<br />at the center.</h1><p className="data-hero-lede">A thoughtful way to examine public-safety cost, operational time, body-camera context, and potential value—without turning a planning model into a promise.</p><div className="data-hero-actions"><a className="button button-dark" href="#business-case">Explore the model <ArrowUpRight size={16} /></a><Link className="text-link" href="/"><ArrowLeft size={15} /> Back to the story</Link></div></div><aside className="data-founder-note"><p className="eyebrow">Business case lens</p><h2>Start with what an agency can verify.</h2><p>Use documented public exposure, agency-entered lawsuit costs, and software pricing to test a transparent break-even scenario.</p><p>This page separates evidence from hypotheses so decision-makers can examine assumptions before relying on them.</p><div className="data-rule"><ShieldCheck size={16} /> Every scenario requires human verification.</div></aside></div></section>
+      <section className="data-hero"><div className="shell data-hero-grid"><div><p className="eyebrow">OpenPinna Data · editorial business case</p><h1>Make the cost<br /><em>visible.</em> Keep people<br />at the center.</h1><p className="data-hero-lede">A thoughtful way to examine public-safety cost, operational time, body-camera context, and potential value—without turning a planning model into a promise.</p><div className="data-hero-actions"><a className="button button-dark" href="#business-case">Explore the model <ArrowRight size={16} aria-hidden /></a><Link className="text-link" href="/"><ArrowLeft size={15} /> Back to the story</Link></div></div><aside className="data-founder-note"><p className="eyebrow">Business case lens</p><h2>Start with what an agency can verify.</h2><p>Use documented public exposure, agency-entered lawsuit costs, and software pricing to test a transparent break-even scenario.</p><p>This page separates evidence from hypotheses so decision-makers can examine assumptions before relying on them.</p><div className="data-rule"><ShieldCheck size={16} /> Every scenario requires human verification.</div></aside></div></section>
 
 
 

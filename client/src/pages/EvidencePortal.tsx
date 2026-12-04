@@ -1,7 +1,7 @@
 // Evidence System entry: invite-only sign-in with a required second step (TOTP).
 // Access is enforced by Supabase Auth and database row-level security, not by this page.
 import { Link, useLocation } from 'wouter';
-import { ArrowLeft, ArrowUpRight, KeyRound, LockKeyhole, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, KeyRound, LockKeyhole, ShieldCheck, ArrowRight } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { evidenceConfigured, hasVerifiedSession, nextMfaStep, requestPasswordReset, signIn, verifyCode, type SignInResult } from '@/lib/evidenceApi';
 import { ASSETS, SUPPORT_EMAIL } from '@/lib/site';
@@ -62,7 +62,7 @@ export default function EvidencePortal() {
           <label>Email address<input required type="email" autoComplete="username" placeholder="you@organization.org" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
           <label>Password<input required type="password" autoComplete="current-password" placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
           <div className="login-options"><button type="button" className="link-button" onClick={() => { setMessage(''); setStage({ name: 'reset' }); }}>Forgot password?</button><Link href="/evidence/request">Request access</Link></div>
-          <button className="button button-dark" type="submit" disabled={busy || !connected}>{busy ? 'Signing in…' : 'Continue'} <ArrowUpRight size={16} aria-hidden /></button>
+          <button className="button button-dark" type="submit" disabled={busy || !connected}>{busy ? 'Signing in…' : 'Continue'} <ArrowRight size={16} aria-hidden /></button>
         </form>}
 
         {stage.name === 'reset' && <form onSubmit={handleReset}>
@@ -79,7 +79,7 @@ export default function EvidencePortal() {
 
         {(stage.name === 'verify' || stage.name === 'enroll') && <form onSubmit={handleCode}>
           <label>6-digit code<input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} value={code} onChange={(e) => setCode(e.target.value)} autoFocus /></label>
-          <button className="button button-dark" type="submit" disabled={busy}>{busy ? 'Verifying…' : 'Enter Evidence System'} <ArrowUpRight size={16} aria-hidden /></button>
+          <button className="button button-dark" type="submit" disabled={busy}>{busy ? 'Verifying…' : 'Enter Evidence System'} <ArrowRight size={16} aria-hidden /></button>
         </form>}
 
         {message && <p className="login-message" role="alert">{message}</p>}

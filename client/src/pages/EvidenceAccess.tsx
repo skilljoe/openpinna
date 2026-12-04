@@ -1,6 +1,6 @@
 // Evidence System: request an account, and finish a password reset.
 import { Link, useLocation } from 'wouter';
-import { ArrowLeft, ArrowUpRight, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ShieldCheck, ArrowRight } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { Turnstile, submitForm } from '@/components/forms/Turnstile';
 import { updatePassword } from '@/lib/evidenceApi';
@@ -40,7 +40,7 @@ export function EvidenceRequestAccess() {
         <label>Why do you need access?<textarea rows={3} value={form.reason} onChange={set('reason')} maxLength={2000} /></label>
         <label className="hp-field" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} /></label>
         <Turnstile onToken={setToken} resetKey={reset} />
-        <button className="button button-dark" type="submit" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send request'} <ArrowUpRight size={16} aria-hidden /></button>
+        <button className="button button-dark" type="submit" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send request'} <ArrowRight size={16} aria-hidden /></button>
         {error && <p className="login-message" role="alert">{error}</p>}
       </form>}
   </PortalFrame>;
