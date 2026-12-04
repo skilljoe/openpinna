@@ -6,6 +6,7 @@ import Home from '@/pages/Home';
 import DataPage from '@/pages/DataPage';
 import AboutPage from '@/pages/AboutPage';
 import NotFound from '@/pages/NotFound';
+import { JournalArticle, JournalIndex, LegalPage } from '@/pages/ContentPages';
 
 const EvidencePortal = lazy(() => import('@/pages/EvidencePortal'));
 const EvidenceWorkspace = lazy(() => import('@/pages/EvidenceWorkspace'));
@@ -18,6 +19,11 @@ export default function App() {
       <Route path="/" component={Home} />
       <Route path="/data" component={DataPage} />
       <Route path="/about" component={AboutPage} />
+      <Route path="/journal" component={JournalIndex} />
+      <Route path="/journal/:slug" component={JournalArticle} />
+      <Route path="/privacy">{() => <LegalPage slug="privacy" />}</Route>
+      <Route path="/terms">{() => <LegalPage slug="terms" />}</Route>
+      <Route path="/security">{() => <LegalPage slug="security" />}</Route>
       <Route path="/evidence" component={EvidencePortal} />
       <Route path="/evidence/workspace" component={EvidenceWorkspace} />
       <Route path="/evidence/request" component={EvidenceRequestAccess} />

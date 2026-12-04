@@ -19,7 +19,7 @@ const services = [
 export default function Home() {
   return <div className="site-page">
     <SiteHeader />
-    <main>
+    <main id="main">
       <section className="hero-section" id="story">
         <div className="hero-image" role="img" aria-label="Community and public safety teams reviewing an evidence map" />
         <div className="hero-scrim" />

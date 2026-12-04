@@ -2,7 +2,8 @@ import { ArrowLeft, ArrowUpRight, BarChart3, Check, CircleAlert, Info, LockKeyho
 import { Link } from "wouter";
 import { useMemo, useState } from "react";
 import { ATLAS_AS_OF_LABEL, formatMoney, placeName, verifiedPlaces } from "@/lib/atlas";
-import { ASSETS } from "@/lib/site";
+import { SiteHeader } from '@/components/SiteHeader';
+import { SiteFooter } from '@/components/SiteFooter';
 import "@/data-page.css";
 
 
@@ -41,8 +42,8 @@ export default function DataPage() {
     : { value: "1 layer", label: "Context source that still needs human review", note: "A camera can add context; it does not establish truth by itself." };
 
   return <div className="data-page">
-    <header className="data-header"><div className="shell data-header-inner"><Link href="/" className="data-brand"><img src={ASSETS.logo} alt="OpenPinna home" /></Link><nav><Link href="/">Home</Link><a href="#business-case">Business case</a><a href="#safety">AI safety</a><Link href="/evidence">Evidence System <ArrowUpRight size={14} /></Link></nav></div></header>
-    <main>
+    <SiteHeader />
+    <main id="main">
       <section className="data-hero"><div className="shell data-hero-grid"><div><p className="eyebrow">OpenPinna Data · editorial business case</p><h1>Make the cost<br /><em>visible.</em> Keep people<br />at the center.</h1><p className="data-hero-lede">A thoughtful way to examine public-safety cost, operational time, body-camera context, and potential value—without turning a planning model into a promise.</p><div className="data-hero-actions"><a className="button button-dark" href="#business-case">Explore the model <ArrowUpRight size={16} /></a><Link className="text-link" href="/"><ArrowLeft size={15} /> Back to the story</Link></div></div><aside className="data-founder-note"><p className="eyebrow">Business case lens</p><h2>Start with what an agency can verify.</h2><p>Use documented public exposure, agency-entered lawsuit costs, and software pricing to test a transparent break-even scenario.</p><p>This page separates evidence from hypotheses so decision-makers can examine assumptions before relying on them.</p><div className="data-rule"><ShieldCheck size={16} /> Every scenario requires human verification.</div></aside></div></section>
 
 
@@ -55,6 +56,6 @@ export default function DataPage() {
 
       <section className="safety-section section-pad" id="safety"><div className="shell"><div className="safety-heading"><div><p className="eyebrow light">AI thoughtfulness</p><h2>Value is only real<br /><em>when safety travels with it.</em></h2></div><div className="toggle-pair dark"><button className={aiLens === "value" ? "active" : ""} onClick={() => setAiLens("value")} type="button">Potential value</button><button className={aiLens === "guardrails" ? "active" : ""} onClick={() => setAiLens("guardrails")} type="button">Safety guardrails</button></div></div>{aiLens === "value" ? <div className="safety-content"><div><Scale size={23} /><h3>More useful attention</h3><p>Reduce friction around reference work so professionals can spend more attention on the people and situation in front of them.</p></div><div><BarChart3 size={23} /><h3>More legible decisions</h3><p>Show source, scope, and confidence so an AI suggestion can be questioned instead of silently accepted.</p></div><div><Check size={23} /><h3>More consistent practice</h3><p>Make approved guidance easier to access while keeping policy, law, and human responsibility in view.</p></div></div> : <div className="safety-content"><div><LockKeyhole size={23} /><h3>Minimize exposure</h3><p>Process only what is needed, keep sensitive material within authorized boundaries, and avoid treating people as raw input.</p></div><div><CircleAlert size={23} /><h3>Make uncertainty visible</h3><p>Flag low confidence, conflicting context, and incomplete sources instead of presenting an artificial answer.</p></div><div><ShieldCheck size={23} /><h3>Keep humans accountable</h3><p>AI can support a decision pathway. It must not become the decision-maker, the legal authority, or the final voice.</p></div></div>}<div className="safety-footer"><span>OpenPinna principle</span><strong>Help, not harm. Guidance, not command.</strong></div></div></section>
     </main>
-    <footer className="data-footer"><div className="shell"><span>OpenPinna · Data & Business Case</span><Link href="/">Return to openpinna.com <ArrowUpRight size={14} aria-hidden /></Link></div></footer>
+    <SiteFooter />
   </div>;
 }
