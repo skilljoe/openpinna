@@ -23,8 +23,10 @@ This is the full plan for applying the December 2026 site audit. Nothing in it r
 
 ## Step 1: Supabase
 
+The Evidence System's cases, file storage, integrity check and environment variables are covered in [EVIDENCE_SYSTEM.md](EVIDENCE_SYSTEM.md). Apply every file in `supabase/migrations/` in order.
+
 1. Create project `openpinna` in **ca-central-1**.
-2. Apply `supabase/migrations/20261204000000_evidence_system_auth.sql`. Run the advisors and fix anything they report.
+2. Apply every migration in `supabase/migrations/`, in order. Run the advisors and fix anything they report.
 3. Auth settings:
    - Turn **off** "Allow new users to sign up". Accounts are created by invitation (Dashboard → Authentication → Users → Invite, or `auth.admin.inviteUserByEmail` from an admin-only function).
    - Turn **on** TOTP multi-factor authentication. Evidence tables require an `aal2` session.

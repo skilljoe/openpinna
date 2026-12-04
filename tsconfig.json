@@ -1,5 +1,5 @@
 {
-  "include": ["client/src/**/*", "server/**/*", "api/**/*"],
+  "include": ["client/src/**/*", "server/**/*", "api/**/*", "shared/**/*"],
   "exclude": ["node_modules", "build", "dist", "**/*.test.ts"],
   "compilerOptions": {
     "incremental": true,
