@@ -18,9 +18,9 @@ This is the full plan for applying the December 2026 site audit. Nothing in it r
 ## Blockers (owner: Joey)
 
 1. ~~**Point openpinna.ca at Vercel.**~~ Done on Dec 4, 2026; see Step 5.
-2. **Keep exactly one Vercel project for this repository: `openpinna`, at the repository root.** Any other project imported from this repo fails on every push and puts a red check on every pull request:
+2. ~~Duplicate Vercel projects.~~ Both removed on Dec 4, 2026. **Keep exactly one Vercel project for this repository: `openpinna`, at the repository root.** Any other project imported from this repo fails on every push and puts a red check on every pull request:
    - `backend` (Root Directory `backend`, the FastAPI prototype) was deleted on Dec 4, 2026.
-   - `integrity-worker` (Root Directory `services/integrity-worker`, created Dec 4, 2026) must be deleted. `.vercelignore` removes `services/` from every Vercel build on purpose, so that project ends up building the website and fails with "No Output Directory named public". The integrity worker is an always-on process with no web server, and its Dockerfile builds from the repository root, so it runs on a container host instead; see "Production" in [EVIDENCE_SYSTEM.md](EVIDENCE_SYSTEM.md).
+   - `integrity-worker` (Root Directory `services/integrity-worker`) was created and deleted on Dec 4, 2026. `.vercelignore` removes `services/` from every Vercel build on purpose, so that project ends up building the website and fails with "No Output Directory named public". The integrity worker is an always-on process with no web server, and its Dockerfile builds from the repository root, so it runs on a container host instead; see "Production" in [EVIDENCE_SYSTEM.md](EVIDENCE_SYSTEM.md).
 3. ~~**Supabase project.**~~ Project `openpinna` exists in `ca-central-1`; its migrations and settings are in [EVIDENCE_SYSTEM.md](EVIDENCE_SYSTEM.md).
 
 ## Step 1: Supabase
