@@ -10,7 +10,7 @@ Every figure shown on the atlas or the Data page must trace to a primary public 
 
 ## Display rules
 
-1. Show a number only for verified rows. Every jurisdiction stays on the map. Until its record is sourced, a jurisdiction shows "Primary record being compiled" with a link to this method, instead of an estimate.
+1. Show a number only for verified rows. Every jurisdiction stays on the map. Until its record is sourced, a jurisdiction shows "Official record being compiled" with a link to this method, instead of an estimate.
 2. Show the period and definition beside every number. NYC tort settlements, Toronto general liability claims and Chicago civil-rights litigation measure different things and are never added together or ranked against each other.
 3. Show currency (USD or CAD) and never convert silently.
 4. Label Canadian cities by name (Toronto, Edmonton, Vancouver), never by country code.
@@ -18,6 +18,8 @@ Every figure shown on the atlas or the Data page must trace to a primary public 
 
 ## Status at December 4, 2026
 
-Verified: NYPD FY2024 tort settlements ($309.51M), NYPD FY2025 police action claims (over $113M), Toronto Police Service Board general liability claims 2021-2025 ($21.59M estimated value), Washington DC MPD lawsuits closed in 2025 ($2.27M) and claims ($0.51M), Philadelphia police-client settlements in calendar 2025 ($54.58M).
+Verified: NYPD FY2024 tort settlements ($309.51M) and FY2025 police action claims (over $113M); Chicago CPD 2025 reportable-case payouts ($258.96M, excluding the Watts reversed-conviction cases); Los Angeles police liability payouts FY2019/20 to FY2025/26 ($456.29M, Controller dashboard as read Dec 4, 2026); Philadelphia police-client settlements in calendar 2025 ($54.58M); Washington DC MPD lawsuits closed in 2025 ($2.27M) and claims ($0.51M); Toronto Police Service Board general liability claims 2021-2025 (C$21.59M estimated value) and the 2025 budgeted legal liabilities reserve withdrawal (C$3.34M).
 
-Still to source: Chicago 2025 (report not yet posted), Los Angeles, Edmonton, Vancouver, 45 U.S. states and 7 Canadian cities that currently show estimates.
+Still to source: Edmonton and Vancouver (news figures only), eight other Canadian cities, and every U.S. state without a verified city record. The atlas shows each of these as "Official record being compiled".
+
+`client/src/lib/atlas.test.ts` checks that every figure the atlas shows matches a verified row of this ledger by source URL.

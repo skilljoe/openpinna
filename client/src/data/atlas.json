@@ -1,0 +1,618 @@
+{
+ "asOf": "2026-12-04",
+ "method": "/data#method",
+ "verified": [
+  {
+   "id": "NYC",
+   "code": "NYC",
+   "label": "New York City",
+   "agency": "NYPD",
+   "state": "NY",
+   "country": "US",
+   "lat": 40.7128,
+   "lng": -74.006,
+   "amount": 309510000,
+   "currency": "USD",
+   "period": "Fiscal year 2024 (Jul 1, 2023 to Jun 30, 2024)",
+   "measure": "NYPD tort claim settlements paid",
+   "definition": "Personal-injury and property-damage claims settled before or during litigation. Not limited to conduct cases.",
+   "source": "NYC Comptroller, Claims and Settlements Dashboard release (Apr 30, 2025)",
+   "sourceUrl": "https://comptroller.nyc.gov/newsroom/comptroller-landers-new-dashboard-tracks-city-claims-city-paid-nearly-2b-in-settlements-last-fiscal-year",
+   "also": [
+    {
+     "label": "Police action claims, FY2025 (as of Sep 16, 2025)",
+     "value": "over $113M",
+     "source": "NYC Comptroller, A Blueprint for Department-Wide Restraint (Sep 2025)",
+     "sourceUrl": "https://comptroller.nyc.gov/wp-content/uploads/documents/NYPD-Claims-Report-9.22.25.pdf"
+    }
+   ]
+  },
+  {
+   "id": "CHI",
+   "code": "CHI",
+   "label": "Chicago",
+   "agency": "Chicago Police Department",
+   "state": "IL",
+   "country": "US",
+   "lat": 41.8781,
+   "lng": -87.6298,
+   "amount": 258956775.56,
+   "currency": "USD",
+   "period": "Calendar year 2025",
+   "measure": "Payouts on 2025 reportable cases",
+   "definition": "Settlements, judgments, fees and costs for the 82 reportable cases with a payout. Excludes the 184 reversed-conviction (Watts) cases resolved in a separate global settlement, which the report lists in Appendix C.",
+   "source": "City of Chicago Department of Law, CPD 2025 Annual Litigation Report (Jun 30, 2026), Figure 4",
+   "sourceUrl": "https://www.chicago.gov/content/dam/city/depts/dol/CPDLitigationReports/2025/2025%20Annual%20Litigation%20Report%206.30.26.pdf",
+   "also": [
+    {
+     "label": "Use-of-force payouts, 2025 vs 2022",
+     "value": "$1.84M, down 91% from $19.73M",
+     "source": "Same report, Figure 15",
+     "sourceUrl": "https://www.chicago.gov/content/dam/city/depts/dol/CPDLitigationReports/2025/2025%20Annual%20Litigation%20Report%206.30.26.pdf"
+    }
+   ]
+  },
+  {
+   "id": "LAX",
+   "code": "LA",
+   "label": "Los Angeles",
+   "agency": "LAPD",
+   "state": "CA",
+   "country": "US",
+   "lat": 34.0522,
+   "lng": -118.2437,
+   "amount": 456290364,
+   "currency": "USD",
+   "period": "Fiscal years 2019/20 to 2025/26 (as read Dec 4, 2026)",
+   "measure": "Liability claim payouts attributed to the police department",
+   "definition": "All categories, 2,219 claims: civil rights and use of force, traffic collisions, employment, professional negligence and others. The dashboard is live and grows as payouts post.",
+   "source": "Los Angeles City Controller, Liability Claims Dashboard",
+   "sourceUrl": "https://liabilityclaims.lacontroller.app/",
+   "also": [
+    {
+     "label": "Civil rights and use of force only",
+     "value": "$191.99M across 399 claims",
+     "source": "Same dashboard",
+     "sourceUrl": "https://liabilityclaims.lacontroller.app/"
+    }
+   ]
+  },
+  {
+   "id": "PHL",
+   "code": "PHL",
+   "label": "Philadelphia",
+   "agency": "Philadelphia Police Department",
+   "state": "PA",
+   "country": "US",
+   "lat": 39.9526,
+   "lng": -75.1652,
+   "amount": 54579420,
+   "currency": "USD",
+   "period": "Calendar year 2025",
+   "measure": "Settlements paid on police-client cases",
+   "definition": "116 payments across tort litigation, federal claims and pre-suit settlements. Excludes labor and employment. Overturned convictions were $36.72M of the total.",
+   "source": "City of Philadelphia Law Department, civil actions details Q1 to Q4 2025",
+   "sourceUrl": "https://www.phila.gov/documents/civil-actions-data-including-cases-and-claims-resulting-in-city-payment/",
+   "also": []
+  },
+  {
+   "id": "DCA",
+   "code": "DC",
+   "label": "Washington, DC",
+   "agency": "Metropolitan Police Department",
+   "state": "DC",
+   "country": "US",
+   "lat": 38.9072,
+   "lng": -77.0369,
+   "amount": 2265791,
+   "currency": "USD",
+   "period": "Lawsuits closed in calendar 2025",
+   "measure": "Paid on civil lawsuits closed",
+   "definition": "50 lawsuits closed, 18 with payment. Includes vehicle, accessibility and employment cases as well as Fourth Amendment and force cases.",
+   "source": "MPD New and Closed Lawsuits and Claims 2025 (spreadsheet)",
+   "sourceUrl": "https://mpdc.dc.gov/sites/default/files/dc/sites/mpdc/publication/attachments/New%20and%20Closed%20Lawsuits%20and%20Claims%202025%20External.xlsx",
+   "also": [
+    {
+     "label": "Claims closed in 2025 (318 claims)",
+     "value": "$508,716, mostly vehicle claims",
+     "source": "Same spreadsheet",
+     "sourceUrl": "https://mpdc.dc.gov/sites/default/files/dc/sites/mpdc/publication/attachments/New%20and%20Closed%20Lawsuits%20and%20Claims%202025%20External.xlsx"
+    }
+   ]
+  },
+  {
+   "id": "TOR",
+   "code": "TOR",
+   "label": "Toronto",
+   "agency": "Toronto Police Service Board",
+   "state": "ON",
+   "country": "CA",
+   "lat": 43.6532,
+   "lng": -79.3832,
+   "amount": 21585867,
+   "currency": "CAD",
+   "period": "Claims with incident dates 2021 to 2025 (values at Dec 31, 2025)",
+   "measure": "General liability claims, estimated total value",
+   "definition": "460 claims. Paid ($5.78M) plus outstanding reserves ($15.81M); paid includes settlements, judgments, interest, and legal and adjuster fees. Vehicle and property claims excluded.",
+   "source": "City of Toronto, Insurance Claims Information 2021 to 2025, Schedule B",
+   "sourceUrl": "https://www.toronto.ca/wp-content/uploads/2026/02/8be2-2025-Claim-Disclosure-Report-Final.pdf",
+   "also": [
+    {
+     "label": "2025 budgeted withdrawal from the police legal liabilities reserve",
+     "value": "C$3.34M",
+     "source": "2025 Budget Notes, Toronto Police Service Board, Appendix 10",
+     "sourceUrl": "https://www.toronto.ca/legdocs/mmis/2025/bu/bgrd/backgroundfile-252504.pdf"
+    }
+   ],
+   "context": [
+    {
+     "label": "Police-related settlements 1998 to 2004, as reported by CBC News",
+     "value": "C$30.6M"
+    }
+   ]
+  }
+ ],
+ "compiling": [
+  {
+   "id": "AL",
+   "code": "AL",
+   "label": "Alabama",
+   "country": "US",
+   "lat": 32.806671,
+   "lng": -86.79113
+  },
+  {
+   "id": "AK",
+   "code": "AK",
+   "label": "Alaska",
+   "country": "US",
+   "lat": 61.370716,
+   "lng": -152.404419
+  },
+  {
+   "id": "AZ",
+   "code": "AZ",
+   "label": "Arizona",
+   "country": "US",
+   "lat": 33.729759,
+   "lng": -111.431221
+  },
+  {
+   "id": "AR",
+   "code": "AR",
+   "label": "Arkansas",
+   "country": "US",
+   "lat": 34.969704,
+   "lng": -92.373123
+  },
+  {
+   "id": "CO",
+   "code": "CO",
+   "label": "Colorado",
+   "country": "US",
+   "lat": 39.059811,
+   "lng": -105.311104
+  },
+  {
+   "id": "CT",
+   "code": "CT",
+   "label": "Connecticut",
+   "country": "US",
+   "lat": 41.597782,
+   "lng": -72.755371
+  },
+  {
+   "id": "DE",
+   "code": "DE",
+   "label": "Delaware",
+   "country": "US",
+   "lat": 39.318523,
+   "lng": -75.507141
+  },
+  {
+   "id": "FL",
+   "code": "FL",
+   "label": "Florida",
+   "country": "US",
+   "lat": 27.766279,
+   "lng": -81.686783
+  },
+  {
+   "id": "GA",
+   "code": "GA",
+   "label": "Georgia",
+   "country": "US",
+   "lat": 33.040619,
+   "lng": -83.643074
+  },
+  {
+   "id": "HI",
+   "code": "HI",
+   "label": "Hawaii",
+   "country": "US",
+   "lat": 21.094318,
+   "lng": -157.498337
+  },
+  {
+   "id": "ID",
+   "code": "ID",
+   "label": "Idaho",
+   "country": "US",
+   "lat": 44.240459,
+   "lng": -114.478828
+  },
+  {
+   "id": "IN",
+   "code": "IN",
+   "label": "Indiana",
+   "country": "US",
+   "lat": 39.849426,
+   "lng": -86.258278
+  },
+  {
+   "id": "IA",
+   "code": "IA",
+   "label": "Iowa",
+   "country": "US",
+   "lat": 42.011539,
+   "lng": -93.210526
+  },
+  {
+   "id": "KS",
+   "code": "KS",
+   "label": "Kansas",
+   "country": "US",
+   "lat": 38.5266,
+   "lng": -96.726486
+  },
+  {
+   "id": "KY",
+   "code": "KY",
+   "label": "Kentucky",
+   "country": "US",
+   "lat": 37.66814,
+   "lng": -84.670067
+  },
+  {
+   "id": "LA",
+   "code": "LA",
+   "label": "Louisiana",
+   "country": "US",
+   "lat": 31.169546,
+   "lng": -91.867805
+  },
+  {
+   "id": "ME",
+   "code": "ME",
+   "label": "Maine",
+   "country": "US",
+   "lat": 44.693947,
+   "lng": -69.381927
+  },
+  {
+   "id": "MD",
+   "code": "MD",
+   "label": "Maryland",
+   "country": "US",
+   "lat": 39.063946,
+   "lng": -76.802101
+  },
+  {
+   "id": "MA",
+   "code": "MA",
+   "label": "Massachusetts",
+   "country": "US",
+   "lat": 42.230171,
+   "lng": -71.530106
+  },
+  {
+   "id": "MI",
+   "code": "MI",
+   "label": "Michigan",
+   "country": "US",
+   "lat": 43.326618,
+   "lng": -84.536095
+  },
+  {
+   "id": "MN",
+   "code": "MN",
+   "label": "Minnesota",
+   "country": "US",
+   "lat": 45.694454,
+   "lng": -93.900192
+  },
+  {
+   "id": "MS",
+   "code": "MS",
+   "label": "Mississippi",
+   "country": "US",
+   "lat": 32.741646,
+   "lng": -89.678696
+  },
+  {
+   "id": "MO",
+   "code": "MO",
+   "label": "Missouri",
+   "country": "US",
+   "lat": 38.456085,
+   "lng": -92.288368
+  },
+  {
+   "id": "MT",
+   "code": "MT",
+   "label": "Montana",
+   "country": "US",
+   "lat": 46.921925,
+   "lng": -110.454353
+  },
+  {
+   "id": "NE",
+   "code": "NE",
+   "label": "Nebraska",
+   "country": "US",
+   "lat": 41.12537,
+   "lng": -98.268082
+  },
+  {
+   "id": "NV",
+   "code": "NV",
+   "label": "Nevada",
+   "country": "US",
+   "lat": 38.313515,
+   "lng": -117.055374
+  },
+  {
+   "id": "NH",
+   "code": "NH",
+   "label": "New Hampshire",
+   "country": "US",
+   "lat": 43.452492,
+   "lng": -71.563896
+  },
+  {
+   "id": "NJ",
+   "code": "NJ",
+   "label": "New Jersey",
+   "country": "US",
+   "lat": 40.298904,
+   "lng": -74.521011
+  },
+  {
+   "id": "NM",
+   "code": "NM",
+   "label": "New Mexico",
+   "country": "US",
+   "lat": 34.840515,
+   "lng": -106.248482
+  },
+  {
+   "id": "NC",
+   "code": "NC",
+   "label": "North Carolina",
+   "country": "US",
+   "lat": 35.630066,
+   "lng": -79.806419
+  },
+  {
+   "id": "ND",
+   "code": "ND",
+   "label": "North Dakota",
+   "country": "US",
+   "lat": 47.528912,
+   "lng": -99.784012
+  },
+  {
+   "id": "OH",
+   "code": "OH",
+   "label": "Ohio",
+   "country": "US",
+   "lat": 40.388783,
+   "lng": -82.764915
+  },
+  {
+   "id": "OK",
+   "code": "OK",
+   "label": "Oklahoma",
+   "country": "US",
+   "lat": 35.565342,
+   "lng": -96.928917
+  },
+  {
+   "id": "OR",
+   "code": "OR",
+   "label": "Oregon",
+   "country": "US",
+   "lat": 44.572021,
+   "lng": -122.070938
+  },
+  {
+   "id": "RI",
+   "code": "RI",
+   "label": "Rhode Island",
+   "country": "US",
+   "lat": 41.680893,
+   "lng": -71.51178
+  },
+  {
+   "id": "SC",
+   "code": "SC",
+   "label": "South Carolina",
+   "country": "US",
+   "lat": 33.856892,
+   "lng": -80.945007
+  },
+  {
+   "id": "SD",
+   "code": "SD",
+   "label": "South Dakota",
+   "country": "US",
+   "lat": 44.299782,
+   "lng": -99.438828
+  },
+  {
+   "id": "TN",
+   "code": "TN",
+   "label": "Tennessee",
+   "country": "US",
+   "lat": 35.747845,
+   "lng": -86.692345
+  },
+  {
+   "id": "TX",
+   "code": "TX",
+   "label": "Texas",
+   "country": "US",
+   "lat": 31.054487,
+   "lng": -97.563461
+  },
+  {
+   "id": "UT",
+   "code": "UT",
+   "label": "Utah",
+   "country": "US",
+   "lat": 40.150032,
+   "lng": -111.862434
+  },
+  {
+   "id": "VT",
+   "code": "VT",
+   "label": "Vermont",
+   "country": "US",
+   "lat": 44.045876,
+   "lng": -72.710686
+  },
+  {
+   "id": "VA",
+   "code": "VA",
+   "label": "Virginia",
+   "country": "US",
+   "lat": 37.769337,
+   "lng": -78.169968
+  },
+  {
+   "id": "WA",
+   "code": "WA",
+   "label": "Washington",
+   "country": "US",
+   "lat": 47.400902,
+   "lng": -121.490494
+  },
+  {
+   "id": "WV",
+   "code": "WV",
+   "label": "West Virginia",
+   "country": "US",
+   "lat": 38.491226,
+   "lng": -80.954456
+  },
+  {
+   "id": "WI",
+   "code": "WI",
+   "label": "Wisconsin",
+   "country": "US",
+   "lat": 44.268543,
+   "lng": -89.616508
+  },
+  {
+   "id": "WY",
+   "code": "WY",
+   "label": "Wyoming",
+   "country": "US",
+   "lat": 42.755966,
+   "lng": -107.30249
+  },
+  {
+   "id": "EDM",
+   "code": "EDM",
+   "label": "Edmonton",
+   "state": "AB",
+   "country": "CA",
+   "lat": 53.5461,
+   "lng": -113.4938,
+   "context": [
+    {
+     "label": "Claims 2013 to 2017, as reported by the Edmonton Journal",
+     "value": "C$0.18M"
+    }
+   ]
+  },
+  {
+   "id": "VAN",
+   "code": "VAN",
+   "label": "Vancouver",
+   "state": "BC",
+   "country": "CA",
+   "lat": 49.2827,
+   "lng": -123.1207,
+   "context": [
+    {
+     "label": "Five-year spending, as reported in the news",
+     "value": "over C$1M"
+    }
+   ]
+  },
+  {
+   "id": "MTL",
+   "code": "MTL",
+   "label": "Montréal",
+   "state": "QC",
+   "country": "CA",
+   "lat": 45.5017,
+   "lng": -73.5673
+  },
+  {
+   "id": "CAL",
+   "code": "CAL",
+   "label": "Calgary",
+   "state": "AB",
+   "country": "CA",
+   "lat": 51.0447,
+   "lng": -114.0719
+  },
+  {
+   "id": "OTT",
+   "code": "OTT",
+   "label": "Ottawa",
+   "state": "ON",
+   "country": "CA",
+   "lat": 45.4215,
+   "lng": -75.6972
+  },
+  {
+   "id": "WPG",
+   "code": "WPG",
+   "label": "Winnipeg",
+   "state": "MB",
+   "country": "CA",
+   "lat": 49.8951,
+   "lng": -97.1384
+  },
+  {
+   "id": "QUE",
+   "code": "QUE",
+   "label": "Québec City",
+   "state": "QC",
+   "country": "CA",
+   "lat": 46.8139,
+   "lng": -71.208
+  },
+  {
+   "id": "HAM",
+   "code": "HAM",
+   "label": "Hamilton",
+   "state": "ON",
+   "country": "CA",
+   "lat": 43.2557,
+   "lng": -79.8711
+  },
+  {
+   "id": "HAL",
+   "code": "HAL",
+   "label": "Halifax",
+   "state": "NS",
+   "country": "CA",
+   "lat": 44.6488,
+   "lng": -63.5752
+  }
+ ]
+}
