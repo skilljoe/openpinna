@@ -1,7 +1,10 @@
 // App shell: the public story and the Evidence System are separate routes. The Evidence
 // System pages load on demand, so public visitors never download the sign-in code.
-import { lazy, Suspense } from 'react';
-import { Route, Switch } from 'wouter';
+import { lazy, Suspense, useEffect } from 'react';
+import { Route, Switch, useLocation } from 'wouter';
+import seo from '../../content/seo.json';
+import { applyMeta, metaFor, type SeoConfig } from '@/lib/routeMeta';
+import { journal } from '@/lib/content';
 import Home from '@/pages/Home';
 import DataPage from '@/pages/DataPage';
 import AboutPage from '@/pages/AboutPage';
@@ -13,7 +16,17 @@ const EvidenceWorkspace = lazy(() => import('@/pages/EvidenceWorkspace'));
 const EvidenceRequestAccess = lazy(() => import('@/pages/EvidenceAccess').then((m) => ({ default: m.EvidenceRequestAccess })));
 const EvidenceResetPassword = lazy(() => import('@/pages/EvidenceAccess').then((m) => ({ default: m.EvidenceResetPassword })));
 
+function useRouteMeta() {
+  const [location] = useLocation();
+  useEffect(() => {
+    const meta = metaFor(location, seo as SeoConfig, journal);
+    if (meta) applyMeta(meta);
+    else document.title = 'Page not found | OpenPinna';
+  }, [location]);
+}
+
 export default function App() {
+  useRouteMeta();
   return <Suspense fallback={<div className="portal-page" aria-busy="true" />}>
     <Switch>
       <Route path="/" component={Home} />
