@@ -10,7 +10,7 @@
     "preview": "vite preview --host",
     "check": "tsc --noEmit",
     "format": "prettier --write .",
-    "test": "node --test --experimental-strip-types 'functions/**/*.test.ts' 'client/src/**/*.test.ts'",
+    "test": "node --test --experimental-strip-types 'api/**/*.test.ts' 'client/src/**/*.test.ts'",
     "test:db": "bash supabase/tests/run_local.sh"
   },
   "dependencies": {

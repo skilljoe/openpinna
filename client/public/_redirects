@@ -1,6 +1,0 @@
-# Same-site redirects (cross-domain .ca -> .com is a Cloudflare Bulk Redirect; see docs/DEPLOY.md)
-/index.html   /          301
-/home         /          301
-/contact      /#contact  301
-/impact       /#impact   301
-/evidence-portal  /evidence  301

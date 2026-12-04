@@ -1,43 +1,64 @@
-// Impact Atlas data. Every number comes from a verified row of data/atlas-sources.csv
-// (checked by atlas.test.ts). Places without a verified official record stay on the map
-// as "Official record being compiled", with no estimate.
-import data from '@/data/atlas.json';
+// Impact Atlas data. Each place carries one or more figures, each tied to its own period and
+// source and labelled by kind:
+// - official: read in a government record (checked against data/atlas-sources.csv by atlas.test.ts)
+// - reported: published by a news organization or research group, linked where possible
+// - estimate: OpenPinna's own estimate from compiled public reporting, checked by the team
+// The map headline is the place's largest figure, shown with that figure's kind, period and source.
+// Figures measure different things, so they are never added together or ranked.
+import data from '../data/atlas.json' with { type: 'json' };
 
 export type Currency = 'USD' | 'CAD';
 export type Country = 'US' | 'CA';
+export type Kind = 'official' | 'reported' | 'estimate';
 export type Note = { label: string; value: string; source?: string; sourceUrl?: string };
 
-type Base = { id: string; code: string; label: string; state?: string; country: Country; lat: number; lng: number; context?: Note[] };
-export type VerifiedPlace = Base & {
-  status: 'verified';
-  agency: string;
+export type Figure = {
+  kind: Kind;
   amount: number;
   currency: Currency;
   period: string;
   measure: string;
-  definition: string;
   source: string;
-  sourceUrl: string;
-  also: Note[];
+  sourceUrl?: string;
+  definition?: string;
+  agency?: string;
+  note?: string;
+  approximate?: boolean;
+  also?: Note[];
 };
-export type CompilingPlace = Base & { status: 'compiling' };
-export type AtlasPlace = VerifiedPlace | CompilingPlace;
+export type AtlasPlace = { id: string; code: string; label: string; state?: string; country: Country; lat: number; lng: number; figures: Figure[] };
+export type OfficialFigure = Figure & { kind: 'official'; agency: string; definition: string; sourceUrl: string; also: Note[] };
+// A place's primary official record, for the Data page ledger and the source list.
+export type VerifiedPlace = AtlasPlace & OfficialFigure;
 
 export const ATLAS_AS_OF: string = data.asOf;
 export const ATLAS_AS_OF_LABEL = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${data.asOf}T00:00:00Z`));
-export const verifiedPlaces: VerifiedPlace[] = (data.verified as Omit<VerifiedPlace, 'status'>[]).map((p) => ({ ...p, status: 'verified' as const }));
-export const compilingPlaces: CompilingPlace[] = (data.compiling as Omit<CompilingPlace, 'status'>[]).map((p) => ({ ...p, status: 'compiling' as const }));
-export const atlasPlaces: AtlasPlace[] = [...verifiedPlaces, ...compilingPlaces];
+export const atlasPlaces = data.places as AtlasPlace[];
 
-export const COMPILING_LABEL = 'Official record being compiled';
+export const KIND_LABEL: Record<Kind, string> = { official: 'Official record', reported: 'Reported figure', estimate: 'OpenPinna estimate' };
+export const KIND_EXPLAINER: Record<Kind, string> = {
+  official: 'Read in a government record, such as a comptroller, law department or police budget report.',
+  reported: 'Published by a news organization or research group from public records.',
+  estimate: 'Estimated by OpenPinna from compiled public reporting and checked by our team. Directional, not an audited total.',
+};
+
+export const headlineFigure = (p: AtlasPlace): Figure => p.figures.reduce((best, f) => (f.amount > best.amount ? f : best));
+export const verifiedPlaces: VerifiedPlace[] = atlasPlaces.flatMap((p) => {
+  const f = p.figures.find((x): x is OfficialFigure => x.kind === 'official');
+  return f ? [{ ...p, ...f }] : [];
+});
+
 export const countryName = (c: Country) => (c === 'CA' ? 'Canada' : 'United States');
 
-// $309.5M, C$21.6M, $2.3M: one decimal in millions, currency always shown.
-export function formatMoney(amount: number, currency: Currency) {
+// $309.5M, C$21.59M, $2.27M: millions, currency always shown.
+// Precise form for ledgers ($309.51M); compact form for the map, matching the original atlas ($1094M, $45.0M).
+export function formatMoney(amount: number, currency: Currency, approximate = false, compact = false) {
   const prefix = currency === 'CAD' ? 'C$' : '$';
   const millions = amount / 1_000_000;
-  return `${prefix}${millions.toFixed(millions >= 100 ? 1 : 2)}M`;
+  const digits = compact ? (millions >= 100 ? 0 : millions >= 1 ? 1 : 2) : (millions >= 100 ? 1 : 2);
+  return `${approximate ? '~' : ''}${prefix}${millions.toFixed(digits)}M`;
 }
+export const figureMoney = (f: Figure) => formatMoney(f.amount, f.currency, f.approximate, true);
 
-export const placeName = (p: AtlasPlace) => (p.state && p.country === 'CA' ? `${p.label}, ${p.state}` : p.label);
-export const headline = (p: AtlasPlace) => (p.status === 'verified' ? formatMoney(p.amount, p.currency) : COMPILING_LABEL);
+export const placeName = (p: AtlasPlace) => (p.state ? `${p.label}, ${p.state}` : p.label);
+export const headline = (p: AtlasPlace) => figureMoney(headlineFigure(p));

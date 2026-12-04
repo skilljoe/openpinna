@@ -1,6 +1,6 @@
 // After `vite build`: writes dist/public/<route>/index.html for every public route with that
 // route's title, description, canonical URL and share tags, so each URL returns 200 with the
-// right metadata on Cloudflare Pages. Also writes sitemap.xml from the same route list.
+// right metadata on Vercel. Also writes sitemap.xml from the same route list.
 import fs from 'node:fs';
 import path from 'node:path';
 import { allRoutes, headTags, metaFor, type ArticleMeta, type SeoConfig } from '../client/src/lib/routeMeta.ts';

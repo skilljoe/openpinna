@@ -45,7 +45,7 @@ p { color:var(--muted); }
 .menu-toggle { display:none; border:0; background:none; color:var(--ink); padding:8px; }
 .mobile-nav { display:none; }
 .hero-section { min-height:720px; position:relative; display:flex; align-items:flex-end; overflow:hidden; background:#25243a; color:white; }
-.hero-image { position:absolute; inset:0; background-image:url('/brand/openpinna-hero.jpg'); background-size:cover; background-position:center; opacity:.8; }
+.hero-image { position:absolute; inset:0; background-image:url('/brand/openpinna-hero.webp'); background-size:cover; background-position:center; opacity:.8; }
 .hero-scrim { position:absolute; inset:0; background:linear-gradient(90deg,rgba(17,18,28,.92) 0%,rgba(17,18,28,.69) 42%,rgba(17,18,28,.1) 100%),linear-gradient(0deg,rgba(17,18,28,.63),transparent 62%); }
 .hero-content { position:relative; z-index:1; width:min(1180px,calc(100% - 48px)); padding:140px 0 62px; display:flex; justify-content:space-between; align-items:flex-end; gap:48px; }
 .hero-copy { max-width:790px; }
@@ -176,12 +176,28 @@ p { color:var(--muted); }
 .film-close { position:absolute; top:-44px; right:0; display:grid; place-items:center; width:36px; height:36px; border:1px solid rgba(255,255,255,.35); border-radius:50%; background:transparent; color:#fff; cursor:pointer; }
 .film-close:focus-visible { outline:2px solid #fff; outline-offset:2px; }
 .hero-proof { margin:18px 0 0; color:rgba(255,255,255,.72); font-size:14px; }
-.leaflet-marker-pin.is-verified { background:var(--violet); }
-.leaflet-marker-pin.canada-pin.is-verified { background:var(--pink); }
-.leaflet-marker-pin.is-compiling { background:rgba(255,255,255,.92); color:#5d6170; border:1.5px dashed #8a8f9c; box-shadow:none; font-size:8px; }
-.leaflet-marker-pin.canada-pin.is-compiling { color:#a52f70; border-color:#d9a3c2; }
-.verified-dot { background:var(--violet); }
-.compiling-dot { background:#fff; border:1.5px dashed #8a8f9c; }
+.leaflet-map-frame { display:flex; flex-direction:column; }
+.leaflet-map-surface { flex:1 1 auto; height:auto !important; min-height:535px; }
+.leaflet-marker-pin.is-official { background:var(--violet); }
+.leaflet-marker-pin.is-reported { background:#2d6cb5; }
+.leaflet-marker-pin.us-pin.is-estimate { background:var(--green); }
+.leaflet-marker-pin.canada-pin.is-estimate { background:var(--pink); }
+.official-dot { background:var(--violet); }
+.reported-dot { background:#2d6cb5; }
+.estimate-dot { background:var(--green); }
+.confidence.kind-official, .kind-chip.kind-official { color:var(--violet); }
+.confidence.kind-reported, .kind-chip.kind-reported { color:#2d6cb5; }
+.confidence.kind-estimate, .kind-chip.kind-estimate { color:#287244; }
+.confidence { font-family:'Space Grotesk Variable','Space Grotesk',sans-serif; font-weight:700; font-size:11px; letter-spacing:.06em; text-transform:uppercase; }
+.evidence-others { margin:0 0 22px; }
+.evidence-others-title { margin:0 0 8px; color:var(--muted); font-family:'Space Grotesk Variable','Space Grotesk',sans-serif; font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+.evidence-others ul { list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
+.evidence-others li { display:grid; grid-template-columns:1fr auto; gap:2px 10px; padding:10px 0; border-bottom:1px solid var(--line); font-size:13px; }
+.evidence-others li strong { grid-column:2; grid-row:1; font-family:'Space Grotesk Variable','Space Grotesk',sans-serif; font-size:15px; }
+.evidence-others li > span:not(.kind-chip) { grid-column:1 / -1; color:var(--muted); font-size:12px; line-height:1.35; }
+.evidence-others li a, .evidence-others li > span:last-child { grid-column:1 / -1; font-size:12px; }
+.evidence-others li a { display:inline-flex; align-items:center; gap:3px; color:var(--violet); }
+.kind-chip { grid-column:1; grid-row:1; font-family:'Space Grotesk Variable','Space Grotesk',sans-serif; font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; align-self:center; }
 .evidence-pending { font-size:clamp(22px,2.4vw,28px) !important; line-height:1.15; color:#5d6170; }
 .evidence-meta dd a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
 .evidence-context dt { color:#a26a00; }
@@ -219,3 +235,6 @@ p { color:var(--muted); }
 .content-next span { color:var(--muted); font-size:13px; text-transform:uppercase; letter-spacing:.08em; }
 .content-next a { color:var(--ink); font-size:20px; font-weight:700; display:flex; gap:6px; align-items:center; }
 .prose p, .prose li { color:#2b2d36; }
+/* Header: eight links plus the film and Evidence System actions fit on one line from 1228px, where the shell reaches full width. Below that, the menu button takes over. */
+.header-inner { gap:24px; }.brand { flex-shrink:0; }.desktop-nav { gap:14px; }.desktop-nav a,.header-video,.portal-link { white-space:nowrap; }
+@media (max-width:1227px) { .desktop-nav,.header-actions { display:none; }.menu-toggle { display:block; margin-left:auto; }.mobile-nav { display:flex; flex-direction:column; gap:14px; border-top:1px solid var(--line); padding-top:17px; padding-bottom:21px; }.mobile-nav a { display:flex; align-items:center; gap:6px; font-family:'Space Grotesk Variable','Space Grotesk',sans-serif; font-size:14px; font-weight:600; } }

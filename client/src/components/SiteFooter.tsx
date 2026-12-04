@@ -35,7 +35,7 @@ export function SiteFooter() {
     </div>
     <div className="shell footer-bottom">
       <span>© 2026 OpenPinna. Public-interest technology for safer, fairer communities.</span>
-      <span>Every figure comes from an official record and links to its source. Places without one are marked "official record being compiled". See the <Link href="/data#method" className="footer-inline-link">method and sources</Link>.</span>
+      <span>Every figure is labelled as an official record, a reported figure or an OpenPinna estimate, with its period and source. See the <Link href="/data#method" className="footer-inline-link">method and sources</Link>.</span>
     </div>
   </footer>;
 }
