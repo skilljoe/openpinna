@@ -18,8 +18,6 @@ Every figure shown on the atlas or the Data page must trace to a primary public 
 
 ## Status at December 4, 2026
 
-Verified: NYPD FY2024 tort settlements ($309.51M), NYPD FY2025 police action claims (over $113M), Toronto Police Service Board general liability claims 2021-2025 ($21.59M estimated value).
-
-Located, to compute: Washington DC (MPD CY2025 spreadsheet), Philadelphia (Law Department quarterly files). Both are XLSX files that need to be downloaded and summed.
+Verified: NYPD FY2024 tort settlements ($309.51M), NYPD FY2025 police action claims (over $113M), Toronto Police Service Board general liability claims 2021-2025 ($21.59M estimated value), Washington DC MPD lawsuits closed in 2025 ($2.27M) and claims ($0.51M), Philadelphia police-client settlements in calendar 2025 ($54.58M).
 
 Still to source: Chicago 2025 (report not yet posted), Los Angeles, Edmonton, Vancouver, 45 U.S. states and 7 Canadian cities that currently show estimates.
