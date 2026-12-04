@@ -22,7 +22,7 @@ function deployValues(env: Record<string, string>): Plugin {
         const connect = `connect-src 'self' https://${ref}.supabase.co wss://${ref}.supabase.co https://cloudflareinsights.com`;
         out = out.replace("<meta charset=\"UTF-8\" />", `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${connect}" />`);
       } else {
-        this.warn?.("VITE_SUPABASE_URL is not set: the Evidence System cannot connect, and connect-src stays at *.supabase.co.");
+        console.warn("[openpinna] VITE_SUPABASE_URL is not set: the Evidence System cannot connect, and connect-src stays at *.supabase.co.");
       }
       if (beaconToken) {
         const beacon = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: beaconToken })}'></script>`;
