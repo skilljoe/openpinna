@@ -306,4 +306,15 @@ select not has_table_privilege('authenticated', 'public.custody_events', 'update
    and not has_column_privilege('authenticated', 'public.evidence_items', 'storage_path', 'select')
    as member_privileges_minimal;
 
+-- 17. Policies were changed in place: the expected set, and the old insert policy refuses every row.
+select array_agg(tablename || ': ' || policyname order by tablename, policyname) = array[
+    'custody_events: members read custody of evidence they can access',
+    'custody_events: members record views, notes and tags',
+    'evidence_items: members read evidence they can access',
+    'evidence_items: no direct evidence inserts']
+  as evidence_policies_expected
+from pg_policies where schemaname = 'public' and tablename in ('evidence_items', 'custody_events');
+select with_check = 'false' as old_insert_policy_refuses_all
+from pg_policies where schemaname = 'public' and policyname = 'no direct evidence inserts';
+
 select 'ALL CHECKS COMPLETED' as result;
