@@ -1,0 +1,5 @@
+# Not part of the website deployment. The FastAPI prototype in backend/ would
+# otherwise make Vercel try to build a Python app.
+backend
+supabase
+docs

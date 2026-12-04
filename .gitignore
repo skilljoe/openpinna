@@ -109,3 +109,4 @@ temp/
 .webdev/
 
 .project-config.json
+.vercel/

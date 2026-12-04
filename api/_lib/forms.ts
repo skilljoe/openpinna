@@ -1,6 +1,7 @@
 // Shared server-side handling for public forms (contact and access requests).
-// Runs as a Cloudflare Pages Function. Secrets live in Cloudflare environment
-// variables and never reach the browser.
+// Runs as a Vercel Function (api/contact.ts, api/access-request.ts) using the
+// standard Request/Response API. Secrets live in Vercel environment variables
+// and never reach the browser. Files under api/_lib are not deployed as routes.
 
 export interface Env {
   TURNSTILE_SECRET_KEY: string;
@@ -11,13 +12,32 @@ export interface Env {
   NOTIFY_FROM: string; // e.g. OpenPinna <forms@openpinna.com>
 }
 
+const ENV_KEYS = ["TURNSTILE_SECRET_KEY", "SUPABASE_URL", "SUPABASE_SECRET_KEY", "RESEND_API_KEY", "NOTIFY_TO", "NOTIFY_FROM"] as const;
+
+// Reads the server configuration. A missing value is a deployment mistake, so it
+// fails loudly in the logs and politely for the visitor.
+export function readEnv(source: Record<string, string | undefined>): Env {
+  const missing = ENV_KEYS.filter((k) => !source[k]);
+  if (missing.length) throw new FormError(503, "This form is not available yet. Please email hello@openpinna.com.", `Missing environment variables: ${missing.join(", ")}`);
+  return Object.fromEntries(ENV_KEYS.map((k) => [k, source[k]!])) as unknown as Env;
+}
+
+// Visitor IP for the Turnstile check and the hashed abuse signal.
+// Vercel sets x-real-ip; x-forwarded-for and CF-Connecting-IP cover other proxies.
+export function clientIp(request: Request): string | null {
+  const h = request.headers;
+  return h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("cf-connecting-ip") || null;
+}
+
 export type Field = { name: string; max: number; required?: boolean; email?: boolean };
 
 export class FormError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  detail?: string;
+  constructor(status: number, message: string, detail?: string) {
     super(message);
     this.status = status;
+    this.detail = detail;
   }
 }
 
@@ -107,10 +127,49 @@ export function json(status: number, body: unknown) {
   });
 }
 
+type FormSpec = { table: string; fields: Field[]; subject: (row: Record<string, string | null>) => string };
+
+export const CONTACT_FORM: FormSpec = {
+  table: "inquiries",
+  fields: [
+    { name: "name", max: 200, required: true },
+    { name: "email", max: 320, required: true, email: true },
+    { name: "organization", max: 200 },
+    { name: "phone", max: 50 },
+    { name: "message", max: 5000, required: true },
+  ],
+  subject: (r) => `OpenPinna inquiry from ${r.name}${r.organization ? ` (${r.organization})` : ""}`,
+};
+
+export const ACCESS_FORM: FormSpec = {
+  table: "access_requests",
+  fields: [
+    { name: "name", max: 200, required: true },
+    { name: "email", max: 320, required: true, email: true },
+    { name: "organization", max: 200, required: true },
+    { name: "role_title", max: 200 },
+    { name: "reason", max: 2000 },
+  ],
+  subject: (r) => `Evidence System access request: ${r.name}, ${r.organization}`,
+};
+
+// Entry point for a deployed route: reads configuration, then handles the form.
+export async function serveForm(request: Request, source: Record<string, string | undefined>, spec: FormSpec, fetcher = fetch): Promise<Response> {
+  let env: Env;
+  try {
+    env = readEnv(source);
+  } catch (e) {
+    const err = e as FormError;
+    console.error(err.detail);
+    return json(err.status, { error: err.message });
+  }
+  return handleForm(request, env, spec, fetcher);
+}
+
 export async function handleForm(
   request: Request,
   env: Env,
-  opts: { table: string; fields: Field[]; subject: (row: Record<string, string | null>) => string },
+  opts: FormSpec,
   fetcher = fetch,
 ): Promise<Response> {
   if (request.method !== "POST") return json(405, { error: "Method not allowed." });
@@ -118,7 +177,7 @@ export async function handleForm(
     const body = await readBody(request);
     // Honeypot: real people never fill the hidden "website" field.
     if (typeof body.website === "string" && body.website.trim()) return json(200, { ok: true });
-    const ip = request.headers.get("CF-Connecting-IP");
+    const ip = clientIp(request);
     await verifyTurnstile(env, body["cf-turnstile-response"], ip, fetcher);
     const row: Record<string, unknown> = clean(body, opts.fields);
     if (opts.table === "inquiries") row.source_ip_hash = await hashIp(ip);
@@ -127,6 +186,7 @@ export async function handleForm(
     return json(200, { ok: true, emailed });
   } catch (e) {
     if (e instanceof FormError) return json(e.status, { error: e.message });
+    console.error(e);
     return json(500, { error: "Something went wrong. Please try again." });
   }
 }

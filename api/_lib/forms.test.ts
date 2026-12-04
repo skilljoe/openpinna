@@ -1,4 +1,4 @@
-// Run with: node --test --experimental-strip-types functions/_lib/forms.test.ts
+// Run with: node --test --experimental-strip-types api/_lib/forms.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { handleForm, type Env } from "./forms.ts";
