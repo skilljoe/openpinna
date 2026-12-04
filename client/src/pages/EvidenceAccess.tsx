@@ -1,14 +1,15 @@
 // Evidence System: request an account, and finish a password reset.
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { Link, useLocation } from 'wouter';
 import { ArrowLeft, ArrowUpRight, ShieldCheck, ArrowRight } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { Turnstile, submitForm } from '@/components/forms/Turnstile';
 import { updatePassword } from '@/lib/evidenceApi';
-import { ASSETS, SUPPORT_EMAIL } from '@/lib/site';
+import { SUPPORT_EMAIL } from '@/lib/site';
 
 function PortalFrame({ title, children }: { title: string; children: React.ReactNode }) {
   return <div className="portal-page">
-    <header className="portal-header"><Link href="/" className="portal-brand"><img src={ASSETS.logo} alt="OpenPinna home" /></Link><nav aria-label="Evidence System"><Link href="/evidence">Sign in</Link><a href={`mailto:${SUPPORT_EMAIL}`}>Support <ArrowUpRight size={14} aria-hidden /></a></nav><Link href="/" className="portal-exit"><ArrowLeft size={15} aria-hidden /> Return to public site</Link></header>
+    <header className="portal-header"><Link href="/" className="portal-brand"><ResponsiveImage name="logo" sizes="150px" alt="OpenPinna home" priority /></Link><nav aria-label="Evidence System"><Link href="/evidence">Sign in</Link><a href={`mailto:${SUPPORT_EMAIL}`}>Support <ArrowUpRight size={14} aria-hidden /></a></nav><Link href="/" className="portal-exit"><ArrowLeft size={15} aria-hidden /> Return to public site</Link></header>
     <main className="portal-main shell"><div className="portal-intro"><p className="eyebrow">Evidence System · Authorized workspace</p><h1>{title}</h1></div><div className="portal-login">{children}<div className="login-trust"><ShieldCheck size={17} aria-hidden /><span>Accounts are issued only to people a participating organization confirms are authorized. Every sign-in requires a second step.</span></div></div></main>
     <footer className="portal-footer shell"><span>© 2026 OpenPinna Evidence System</span><a href={`mailto:${SUPPORT_EMAIL}`}>Contact support</a></footer>
   </div>;
