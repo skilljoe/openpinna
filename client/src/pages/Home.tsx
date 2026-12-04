@@ -1,11 +1,14 @@
 // Civic Signal Editorial page: narrative on the left, evidence and action on the right, with provenance visible at each turn.
-import { ArrowDownRight, ArrowUpRight, Check, LockKeyhole, Play, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Check, LockKeyhole, ShieldCheck, Sparkles } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { DataIntelligenceSection } from '@/components/DataIntelligenceSection';
 import { HumanTechEditorialSection } from '@/components/HumanTechEditorialSection';
 import { ImpactAtlasSection } from '@/components/ImpactAtlasSection';
 import { ContactForm } from '@/components/forms/ContactForm';
+import { FilmButton } from '@/components/FilmDialog';
+import { ASSETS } from '@/lib/site';
+import { Link } from 'wouter';
 
 const services = [
   { number: '01', title: 'Policy guidance at the point of need', text: 'Real-time access to approved law, policy, and procedure references when decisions are moving quickly.' },
@@ -22,11 +25,12 @@ export default function Home() {
         <div className="hero-scrim" />
         <div className="shell hero-content">
           <div className="hero-copy">
-            <p className="eyebrow light">Public-interest technology · OpenPinna</p>
-            <h1>AI guidance for <em>better policing.</em></h1>
-            <p className="hero-deck">OpenPinna gives public safety professionals real-time access to relevant law, policy, and procedures — supporting informed decisions, consistent conduct, and stronger community trust.</p>
-            <div className="hero-actions"><a className="button button-light" href="#services">Explore the platform <ArrowDownRight size={17} /></a><a className="film-link" href="https://vimeo.com/946742789" target="_blank" rel="noreferrer"><span className="play-icon"><Play size={15} fill="currentColor" /></span> Watch the OpenPinna film <ArrowUpRight size={15} /></a></div>
-            <div className="hero-evidence-cue"><span>WORKING DATASET</span><strong>North America / 2009–2023</strong><small>Public sources · reported figures · directional estimates</small></div>
+            <p className="eyebrow light">Public-interest technology for public safety</p>
+            <h1>Better guidance for officers. <em>Greater trust for communities.</em></h1>
+            <p className="hero-deck">OpenPinna gives public safety professionals real-time access to the law, policy and procedures that apply to the moment in front of them. Clearer decisions on the street mean fairer outcomes for the people they serve.</p>
+            <div className="hero-actions"><a className="button button-light" href="#contact">Book a pilot briefing <ArrowDownRight size={17} aria-hidden /></a><FilmButton /></div>
+            <p className="hero-proof">Built in Toronto with input from legal, community and technology partners.</p>
+            <div className="hero-evidence-cue"><span>PUBLIC RECORD LEDGER</span><strong>North American cities</strong><small>Official records · every figure linked to its source · gaps labelled</small></div>
           </div>
           <div className="hero-annotation"><span className="annotation-line" /><span>Built for officers, departments, and communities that need guidance they can examine.</span></div>
         </div>
@@ -34,7 +38,7 @@ export default function Home() {
 
       <section className="signal-strip"><div className="shell signal-inner"><span className="signal-label">OpenPinna signal</span><p>The right guidance, close to the moment it matters.</p><a href="#services">Explore the platform <ArrowUpRight size={15} /></a></div></section>
 
-      <section className="intro-section section-pad"><div className="shell split-grid"><div><p className="eyebrow">Why OpenPinna exists</p><h2>The right guidance.<br /><span>At the right moment.</span></h2><div className="evidence-chip-row"><span>Approved sources</span><span>Relevant context</span><span>Human judgment</span></div></div><div className="intro-copy"><p className="lede">Policing requires decisions under pressure. Officers need information that is accurate, relevant, and easy to understand.</p><p>OpenPinna brings trusted reference knowledge closer to the moment it matters, helping public safety professionals navigate complex situations with greater clarity and consistency.</p><a className="text-link" href="#services">See how the platform works <ArrowUpRight size={15} /></a></div></div></section>
+      <section className="intro-section section-pad"><div className="shell split-grid"><div><p className="eyebrow">Why OpenPinna exists</p><h2>The right guidance, at the right moment,<br /><span>for everyone involved.</span></h2><div className="evidence-chip-row"><span>Approved sources</span><span>Relevant context</span><span>Human judgment</span></div></div><div className="intro-copy"><p className="lede">Policing requires decisions under pressure. Officers need information that is accurate, relevant, and easy to understand.</p><p>OpenPinna brings trusted reference knowledge closer to the moment it matters, helping public safety professionals navigate complex situations with greater clarity and consistency.</p><p>Consistent decisions are easier to explain and easier to trust.</p><a className="text-link" href="#services">See how the platform works <ArrowUpRight size={15} /></a></div></div></section>
 
       <section className="services-section section-pad" id="services"><div className="shell"><div className="section-heading split-grid"><div><p className="eyebrow">The platform</p><h2>From uncertainty<br /><span>to informed action.</span></h2><div className="evidence-caption">REFERENCE CUE / source · scope · confidence</div></div><p className="section-aside">OpenPinna helps officers access relevant guidance without pretending to replace official policy, applicable law, or professional judgment.</p></div><div className="service-list">{services.map((service) => <article className="service-row" key={service.number}><h3>{service.title}</h3><p>{service.text}</p><ArrowUpRight className="service-arrow" size={20} /></article>)}</div></div></section>
 
@@ -44,12 +48,12 @@ export default function Home() {
 
       <HumanTechEditorialSection />
 
-      <section className="evidence-feature section-pad" id="how-it-works"><div className="shell feature-grid"><div className="feature-visual"><img src="/brand/openpinna-evidence.jpg" alt="Evidence review workspace with a tablet, files, and a map pin" /><div className="feature-caption">Evidence System / Chain of custody, without the fog</div></div><div className="feature-copy"><p className="eyebrow">The Evidence System</p><h2>Ask for the guidance that changes the next step.</h2><p>OpenPinna is designed to help authorized users access relevant law, policy, procedure, and department reference knowledge during their work. The platform supports informed decisions; it does not issue authoritative legal advice or replace human judgment.</p><div className="feature-points"><span><LockKeyhole size={16} /> Authorized access</span><span><ShieldCheck size={16} /> Approved reference sources</span><span><Check size={16} /> Clear next steps</span></div><a className="button button-dark" href="/evidence">Explore the secure workspace <ArrowUpRight size={16} /></a></div></div></section>
+      <section className="evidence-feature section-pad" id="how-it-works"><div className="shell feature-grid"><div className="feature-visual"><img src={ASSETS.evidence} alt="Evidence review workspace with a tablet, files, and a map pin" /><div className="feature-caption">Evidence System / Chain of custody, without the fog</div></div><div className="feature-copy"><p className="eyebrow">The Evidence System</p><h2>Ask for the guidance that changes the next step.</h2><p>OpenPinna is designed to help authorized users access relevant law, policy, procedure, and department reference knowledge during their work. The platform supports informed decisions; it does not issue authoritative legal advice or replace human judgment.</p><div className="feature-points"><span><LockKeyhole size={16} /> Authorized access</span><span><ShieldCheck size={16} /> Approved reference sources</span><span><Check size={16} /> Clear next steps</span></div><Link className="button button-dark" href="/evidence">Sign in to the Evidence System <ArrowUpRight size={16} aria-hidden /></Link></div></div></section>
 
 
-      <section className="community-section section-pad" id="responsible-ai"><div className="shell feature-grid reverse"><div className="feature-copy"><p className="eyebrow">Responsible AI</p><h2>Support professional judgment. Strengthen public trust.</h2><div className="evidence-chip-row"><span>Human review</span><span>Authorized sources</span><span>Clear boundaries</span></div><p>OpenPinna is not a replacement for officer judgment, official department policy, or applicable law. It is designed to make approved guidance easier to access and easier to examine.</p><a className="text-link" href="#contact">Join the OpenPinna pilot <ArrowUpRight size={15} /></a></div><div className="feature-visual"><img src="/brand/openpinna-community.jpg" alt="Community members reviewing a city map and data together" /><div className="feature-caption">Public record / Shared understanding</div></div></div></section>
+      <section className="community-section section-pad" id="responsible-ai"><div className="shell feature-grid reverse"><div className="feature-copy"><p className="eyebrow">Responsible AI</p><h2>Support professional judgment. Strengthen public trust.</h2><div className="evidence-chip-row"><span>Human review</span><span>Authorized sources</span><span>Clear boundaries</span></div><p>OpenPinna is not a replacement for officer judgment, official department policy, or applicable law. It is designed to make approved guidance easier to access and easier to examine.</p><a className="text-link" href="#contact">Join the OpenPinna pilot <ArrowUpRight size={15} /></a></div><div className="feature-visual"><img src={ASSETS.community} alt="Community members reviewing a city map and data together" /><div className="feature-caption">Public record / Shared understanding</div></div></div></section>
 
-      <section className="contact-section section-pad" id="contact"><div className="shell contact-grid"><div><p className="eyebrow light">A clear next step</p><h2>Bring better guidance into focus.</h2><p>Tell us what your department, public safety organization, or community partner is working on. Join the OpenPinna pilot or ask about the platform. We read every message and reply personally.</p><div className="contact-note"><Sparkles size={17} /><span>Do not include sensitive case evidence or confidential personal information.</span></div></div><div className="form-card"><ContactForm /></div></div></section>
+      <section className="contact-section section-pad" id="contact"><div className="shell contact-grid"><div><p className="eyebrow light">A clear next step</p><h2>Start a pilot conversation.</h2><p>Tell us what your department, public safety organization, or community partner is working on. Join the OpenPinna pilot or ask about the platform. We read every message and reply personally.</p><div className="contact-note"><Sparkles size={17} /><span>Do not include sensitive case evidence or confidential personal information.</span></div></div><div className="form-card"><ContactForm /></div></div></section>
     </main>
     <SiteFooter />
   </div>;
