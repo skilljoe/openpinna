@@ -36,26 +36,28 @@ This is the full plan for applying the December 2026 site audit. Nothing in it r
 
 ## Step 2: Front-end changes (once the Manus code is in this repo)
 
-1. **Evidence System sign-in.** Remove the hard-coded email, password and static token from `EvidencePortal.tsx` and its API helper. Replace them with `supabase.auth.signInWithPassword`, then `supabase.auth.mfa.challenge` / `verify` (enrol TOTP on first sign-in). Read evidence and custody events through supabase-js so RLS enforces access. Add "Forgot password". Point "Request access" to a form that posts to `/api/access-request`.
-2. **Contact form.** Replace the FormSubmit action with a `fetch('/api/contact')` POST. Add the Turnstile widget and a hidden `website` honeypot field. Show an inline success state with next steps and link to `/thanks`. Remove the sentence naming the destination inbox.
-3. **Contact details.** Replace the personal Gmail address everywhere with `hello@openpinna.com` (support: `support@openpinna.com`).
-4. **Copy.** Apply Site copy v2: hero, footer mission line, Atlas framing, insight cards from `content/insights.json`.
-5. **Atlas data.** Load figures from a data file generated from `data/atlas-sources.csv` using the display rules in `data/METHODOLOGY.md`. Label Canadian cities by name.
-6. **Calculator units.** Add an "M" suffix inside each dollar input on /data, or accept full dollar amounts and format them.
-7. **Journal.** Add `/journal` and `/journal/<slug>` routes that render `content/journal/*.md`. Point each "Propose a conversation" card to its article.
-8. **Legal pages.** Add `/privacy`, `/terms`, `/security` from `content/legal/`, linked in the footer and beside each form.
-9. **Shared layout.** One header and footer on every route, including /about, /data and /evidence. Close the mobile menu on Escape. Add a skip-to-content link. Make tap targets at least 24 px tall.
-10. **Film.** Embed the Vimeo player in a dialog instead of linking out.
-11. **Meta.** Set each route's title, description and canonical from `content/seo.json`. Use absolute `og:image` URLs. Remove `meta keywords`. Add the Organization JSON-LD to the home page. Use the OpenPinna mark as the favicon and apple-touch-icon.
-12. **Production build.** Disable the dev plugin that adds `data-loc` attributes. Prerender every route to static HTML at build time (for example with `vite-react-ssg`) so crawlers and link previews see content. Serve images as WebP/AVIF at 1x and 2x and lazy-load images below the fold.
-13. **Analytics.** Replace Manus Umami with Cloudflare Web Analytics (no cookies), and track the contact-success state as a conversion.
+1. **Evidence System sign-in.** Done: Supabase Auth with a required authenticator code, request-access and password-reset pages, and a workspace that verifies custody hashes in the browser. The preview password is gone.
+2. **Contact form.** Done: posts to `/api/contact` with Turnstile, a honeypot and an inline success state.
+3. **Contact details.** Done: company addresses everywhere.
+4. **Copy.** Done: approved hero, sections, footer line and insight cards.
+5. **Atlas data.** Done: `client/src/data/atlas.json`, checked against the ledger by `client/src/lib/atlas.test.ts`.
+6. **Calculator units.** Done.
+7. **Journal.** Done: `/journal` and six essays.
+8. **Legal pages.** Done: `/privacy`, `/terms`, `/security`. Privacy and Terms show a draft note until legal review is complete; remove `status: draft...` from their front matter to take it off.
+9. **Shared layout.** Done on public pages: shared header and footer, skip link, Escape closes the menu. The Evidence System keeps its own focused header.
+10. **Film.** Done: plays in a dialog.
+11. **Meta.** Done: per-route title, description, canonical and share tags in each route's own HTML, Organization JSON-LD, generated sitemap. Still needed: the favicon and apple-touch-icon from the OpenPinna mark, and the 1200x630 share image at `/og/openpinna-1200x630.jpg`.
+12. **Production build.** Done: Manus plugins removed, Evidence pages load on demand. Still to do: render page body text into the HTML at build time (each route currently gets its own metadata, with the body rendered in the browser), and WebP/AVIF images at 1x and 2x.
+13. **Analytics.** Ready: set `VITE_CF_ANALYTICS_TOKEN` and the build adds the Cloudflare Web Analytics beacon.
+14. **Images.** The photos and logo go in `client/public/brand/` (see its README). They come from the Manus export.
 
 ## Step 3: Cloudflare Pages
 
-1. Create a Pages project from this repository. Build command and output directory come from the exported app.
+1. Create a Pages project from this repository. Build command: `pnpm install --frozen-lockfile && pnpm run build`. Output directory: `dist/public`. Node 22.
+   Front-end build variables (public by design): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_TURNSTILE_SITE_KEY`, `VITE_CF_ANALYTICS_TOKEN`.
 2. Environment variables (Production): `TURNSTILE_SECRET_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `NOTIFY_TO=hello@openpinna.com`, `NOTIFY_FROM=OpenPinna <forms@openpinna.com>`.
-3. Replace `SUPABASE_REF` in `public/_headers` with the real project ref.
-4. Create a Turnstile widget for `openpinna.com` and put its site key in the front end.
+3. The build fills the Supabase project ref into the CSP in `_headers` from `VITE_SUPABASE_URL`.
+4. Create a Turnstile widget for `openpinna.com`; its site key is `VITE_TURNSTILE_SITE_KEY` and its secret is `TURNSTILE_SECRET_KEY`.
 5. Add custom domains `openpinna.com` and `www.openpinna.com`. Redirect `www` to the apex.
 
 ## Step 4: Email
