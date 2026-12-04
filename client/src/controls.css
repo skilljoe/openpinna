@@ -7,61 +7,27 @@
 .service-arrow { transition:transform .28s var(--ease); }
 @keyframes op-play-pulse { 0% { box-shadow:0 0 0 0 rgba(226,179,243,.55); } 100% { box-shadow:0 0 0 14px rgba(226,179,243,0); } }
 
-/* ===== Direction A: Soft pill. Rounded buttons with a circular arrow chip ===== */
-:root:not([data-cta="b"]) .button { border-radius:999px; padding:7px 7px 7px 24px; gap:14px; min-height:50px; letter-spacing:-.005em; transition:transform .18s var(--ease), background-color .2s var(--ease), color .2s var(--ease), box-shadow .25s var(--ease); }
-:root:not([data-cta="b"]) .button > svg { box-sizing:border-box; width:36px; height:36px; padding:9px; border-radius:50%; }
-:root:not([data-cta="b"]) .button-light { box-shadow:0 10px 30px -12px rgba(17,18,28,.55); }
-:root:not([data-cta="b"]) .button-light > svg { background:var(--ink); color:#fff; }
-:root:not([data-cta="b"]) .button-light:hover { background:#fff; box-shadow:0 14px 34px -12px rgba(91,59,196,.6); }
-:root:not([data-cta="b"]) .button-light:hover > svg { background:var(--violet); transform:translateX(3px); }
-:root:not([data-cta="b"]) .button-dark > svg { background:rgba(255,255,255,.14); color:#fff; }
-:root:not([data-cta="b"]) .button-dark:hover { background:var(--violet); box-shadow:0 14px 34px -14px rgba(91,59,196,.75); }
-:root:not([data-cta="b"]) .button-dark:hover > svg { background:#fff; color:var(--violet); transform:translateX(3px); }
-:root:not([data-cta="b"]) .button:disabled { opacity:.6; transform:none; box-shadow:none; }
-:root:not([data-cta="b"]) .portal-login .button,:root:not([data-cta="b"]) .form-card .button { justify-content:space-between; }
-:root:not([data-cta="b"]) .portal-link { border-radius:999px; padding:6px 6px 6px 16px; gap:10px; }
-:root:not([data-cta="b"]) .portal-link > svg { box-sizing:border-box; width:26px; height:26px; padding:6px; border-radius:50%; background:rgba(255,255,255,.16); }
-:root:not([data-cta="b"]) .portal-link:hover > svg { background:#fff; color:var(--violet); transform:translateX(2px); }
-:root:not([data-cta="b"]) .film-link { gap:14px; font-size:15px; }
-:root:not([data-cta="b"]) .play-icon { width:44px; height:44px; border:0; background:#fff; color:var(--ink); box-shadow:0 10px 26px -10px rgba(0,0,0,.6); transition:transform .25s var(--ease), background-color .2s var(--ease), color .2s var(--ease); }
-:root:not([data-cta="b"]) .play-icon svg { margin-left:2px; }
-:root:not([data-cta="b"]) .film-link:hover .play-icon { transform:scale(1.08); background:#e2b3f3; color:var(--ink); animation:op-play-pulse 1.2s var(--ease) infinite; }
-:root:not([data-cta="b"]) .text-link { border-bottom:0; padding-bottom:2px; gap:10px; background:linear-gradient(currentColor,currentColor) left bottom / 0 1.5px no-repeat; transition:color .2s var(--ease), background-size .3s var(--ease), gap .2s var(--ease); }
-:root:not([data-cta="b"]) .text-link > svg { box-sizing:border-box; width:28px; height:28px; padding:6.5px; border-radius:50%; background:#efe8fb; color:var(--violet); }
-:root:not([data-cta="b"]) .text-link:hover { color:var(--violet); background-size:calc(100% - 38px) 1.5px; gap:10px; }
-:root:not([data-cta="b"]) .text-link:hover > svg { background:var(--violet); color:#fff; transform:translateX(3px); }
-:root:not([data-cta="b"]) .text-link:has(> svg:first-child) { background-position:right bottom; }
-:root:not([data-cta="b"]) .text-link:has(> svg:first-child):hover > svg { transform:translateX(-3px); }
-:root:not([data-cta="b"]) .service-arrow { box-sizing:border-box; width:30px; height:30px; padding:6px; border-radius:50%; border:1px solid rgba(91,59,196,.25); }
-:root:not([data-cta="b"]) .service-row:hover .service-arrow { background:var(--violet); color:#fff; border-color:var(--violet); }
-
-/* ===== Direction B: Gradient glow. Brand-gradient buttons, glass film control ===== */
-:root[data-cta="b"] .button { border-radius:14px; padding:16px 22px; gap:12px; transition:transform .18s var(--ease), box-shadow .25s var(--ease), background-position .5s var(--ease), color .2s var(--ease); }
-:root[data-cta="b"] .button-light,:root[data-cta="b"] .button-dark { color:#fff; background:linear-gradient(115deg,var(--violet) 0%,#8a46c9 45%,var(--pink) 100%); background-size:180% 100%; background-position:0% 50%; box-shadow:0 12px 30px -12px rgba(91,59,196,.7), inset 0 1px 0 rgba(255,255,255,.22); }
-:root[data-cta="b"] .button-light:hover,:root[data-cta="b"] .button-dark:hover { background:linear-gradient(115deg,var(--violet) 0%,#8a46c9 45%,var(--pink) 100%); background-size:180% 100%; background-position:100% 50%; box-shadow:0 18px 38px -14px rgba(216,74,155,.75), inset 0 1px 0 rgba(255,255,255,.22); }
-:root[data-cta="b"] .button:hover > svg { transform:translateX(4px); }
-:root[data-cta="b"] .button:disabled { opacity:.6; transform:none; }
-:root[data-cta="b"] .portal-link { border-radius:10px; background:linear-gradient(115deg,var(--violet),var(--pink)); box-shadow:0 8px 20px -10px rgba(91,59,196,.7); }
-:root[data-cta="b"] .portal-link:hover { background:linear-gradient(115deg,var(--violet),var(--pink)); filter:brightness(1.08); }
-:root[data-cta="b"] .portal-link:hover > svg { transform:translateX(3px); }
-:root[data-cta="b"] .film-link { gap:12px; padding:7px 20px 7px 7px; border-radius:999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); transition:background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease); }
-:root[data-cta="b"] .film-link:hover { background:rgba(255,255,255,.18); border-color:rgba(255,255,255,.4); color:#fff; }
-:root[data-cta="b"] .play-icon { width:38px; height:38px; border:0; color:#fff; background:linear-gradient(135deg,var(--violet),var(--pink)); transition:transform .25s var(--ease); }
-:root[data-cta="b"] .play-icon svg { margin-left:2px; }
-:root[data-cta="b"] .film-link:hover .play-icon { transform:scale(1.07); animation:op-play-pulse 1.2s var(--ease) infinite; }
-:root[data-cta="b"] .text-link { border-bottom:0; padding-bottom:4px; background:linear-gradient(90deg,var(--violet),var(--pink)) left bottom / 32px 2px no-repeat; transition:color .2s var(--ease), background-size .35s var(--ease), gap .2s var(--ease); }
-:root[data-cta="b"] .text-link:hover { color:var(--violet); background-size:100% 2px; gap:8px; }
-:root[data-cta="b"] .text-link:hover > svg { transform:translateX(4px); }
-:root[data-cta="b"] .text-link:has(> svg:first-child):hover > svg { transform:translateX(-4px); }
-:root[data-cta="b"] .service-arrow { color:var(--pink); }
+/* ===== Gradient glow: brand-gradient buttons, glass film control ===== */
+.button { border-radius:14px; padding:16px 22px; gap:12px; transition:transform .18s var(--ease), box-shadow .25s var(--ease), background-position .5s var(--ease), color .2s var(--ease); }
+.button-light,.button-dark { color:#fff; background:linear-gradient(115deg,var(--violet) 0%,#8a46c9 45%,var(--pink) 100%); background-size:180% 100%; background-position:0% 50%; box-shadow:0 12px 30px -12px rgba(91,59,196,.7), inset 0 1px 0 rgba(255,255,255,.22); }
+.button-light:hover,.button-dark:hover { background:linear-gradient(115deg,var(--violet) 0%,#8a46c9 45%,var(--pink) 100%); background-size:180% 100%; background-position:100% 50%; box-shadow:0 18px 38px -14px rgba(216,74,155,.75), inset 0 1px 0 rgba(255,255,255,.22); }
+.button:hover > svg { transform:translateX(4px); }
+.button:disabled { opacity:.6; transform:none; }
+.portal-link { border-radius:10px; background:linear-gradient(115deg,var(--violet),var(--pink)); box-shadow:0 8px 20px -10px rgba(91,59,196,.7); }
+.portal-link:hover { background:linear-gradient(115deg,var(--violet),var(--pink)); filter:brightness(1.08); }
+.portal-link:hover > svg { transform:translateX(3px); }
+.film-link { gap:12px; padding:7px 20px 7px 7px; border-radius:999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); transition:background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease); }
+.film-link:hover { background:rgba(255,255,255,.18); border-color:rgba(255,255,255,.4); color:#fff; }
+.play-icon { width:38px; height:38px; border:0; color:#fff; background:linear-gradient(135deg,var(--violet),var(--pink)); transition:transform .25s var(--ease); }
+.play-icon svg { margin-left:2px; }
+.film-link:hover .play-icon { transform:scale(1.07); animation:op-play-pulse 1.2s var(--ease) infinite; }
+.text-link { border-bottom:0; padding-bottom:4px; background:linear-gradient(90deg,var(--violet),var(--pink)) left bottom / 32px 2px no-repeat; transition:color .2s var(--ease), background-size .35s var(--ease), gap .2s var(--ease); }
+.text-link:hover { color:var(--violet); background-size:100% 2px; gap:8px; }
+.text-link:hover > svg { transform:translateX(4px); }
+.text-link:has(> svg:first-child):hover > svg { transform:translateX(-4px); }
+.service-arrow { color:var(--pink); }
 
 @media (max-width:600px) {
-  :root:not([data-cta="b"]) .hero-actions .button,:root[data-cta="b"] .hero-actions .button { width:100%; justify-content:space-between; }
-  :root:not([data-cta="b"]) .hero-actions .button { padding-left:26px; }
+  .hero-actions .button { width:100%; justify-content:space-between; }
 }
 
-/* The contact form's submit sits on a white card: give it the dark treatment so it reads as a button. */
-:root:not([data-cta="b"]) .form-card .button-light { background:var(--ink); color:#fff; box-shadow:none; }
-:root:not([data-cta="b"]) .form-card .button-light > svg { background:rgba(255,255,255,.14); color:#fff; }
-:root:not([data-cta="b"]) .form-card .button-light:hover { background:var(--violet); box-shadow:0 14px 34px -14px rgba(91,59,196,.75); }
-:root:not([data-cta="b"]) .form-card .button-light:hover > svg { background:#fff; color:var(--violet); }
