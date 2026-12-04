@@ -1,24 +1,28 @@
-// Civic Signal Editorial app shell: public storytelling and secure-workspace entry remain distinct routes.
+// App shell: the public story and the Evidence System are separate routes. The Evidence
+// System pages load on demand, so public visitors never download the sign-in code.
+import { lazy, Suspense } from 'react';
 import { Route, Switch } from 'wouter';
 import Home from '@/pages/Home';
-import EvidencePortal from '@/pages/EvidencePortal';
-import EvidenceWorkspace from '@/pages/EvidenceWorkspace';
-import { EvidenceRequestAccess, EvidenceResetPassword } from '@/pages/EvidenceAccess';
 import DataPage from '@/pages/DataPage';
 import AboutPage from '@/pages/AboutPage';
 import NotFound from '@/pages/NotFound';
 
+const EvidencePortal = lazy(() => import('@/pages/EvidencePortal'));
+const EvidenceWorkspace = lazy(() => import('@/pages/EvidenceWorkspace'));
+const EvidenceRequestAccess = lazy(() => import('@/pages/EvidenceAccess').then((m) => ({ default: m.EvidenceRequestAccess })));
+const EvidenceResetPassword = lazy(() => import('@/pages/EvidenceAccess').then((m) => ({ default: m.EvidenceResetPassword })));
+
 export default function App() {
-  return <Switch>
-    <Route path="/" component={Home} />
-    <Route path="/data" component={DataPage} />
-    <Route path="/about" component={AboutPage} />
-    <Route path="/evidence" component={EvidencePortal} />
-    <Route path="/evidence/workspace" component={EvidenceWorkspace} />
-    <Route path="/evidence/request" component={EvidenceRequestAccess} />
-    <Route path="/evidence/reset" component={EvidenceResetPassword} />
-    <Route path="/evidence-portal" component={EvidencePortal} />
-    <Route path="/404" component={NotFound} />
-    <Route component={NotFound} />
-  </Switch>;
+  return <Suspense fallback={<div className="portal-page" aria-busy="true" />}>
+    <Switch>
+      <Route path="/" component={Home} />
+      <Route path="/data" component={DataPage} />
+      <Route path="/about" component={AboutPage} />
+      <Route path="/evidence" component={EvidencePortal} />
+      <Route path="/evidence/workspace" component={EvidenceWorkspace} />
+      <Route path="/evidence/request" component={EvidenceRequestAccess} />
+      <Route path="/evidence/reset" component={EvidenceResetPassword} />
+      <Route component={NotFound} />
+    </Switch>
+  </Suspense>;
 }
