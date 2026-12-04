@@ -163,11 +163,17 @@ grant execute on function private.can_access_evidence(uuid) to authenticated;
 
 -- Evidence rows are created and changed only by the functions below, never directly.
 revoke insert, update, delete on public.evidence_items from authenticated;
-drop policy "investigators add evidence with MFA" on public.evidence_items;
-drop policy "members read evidence with MFA" on public.evidence_items;
-create policy "members read evidence they can access" on public.evidence_items
-for select to authenticated
-using ( (select private.can_access_evidence(id)) );
+-- Policies are changed in place (alter, not drop and re-create) so a table is never
+-- left without one mid-migration. The old insert policy now refuses every row, which
+-- backs up the revoked insert privilege.
+alter policy "investigators add evidence with MFA" on public.evidence_items
+  rename to "no direct evidence inserts";
+alter policy "no direct evidence inserts" on public.evidence_items
+  with check (false);
+alter policy "members read evidence with MFA" on public.evidence_items
+  rename to "members read evidence they can access";
+alter policy "members read evidence they can access" on public.evidence_items
+  using ( (select private.can_access_evidence(id)) );
 
 -- Integrity jobs: the queue the integrity worker drains ----------------------
 
@@ -279,16 +285,16 @@ $$;
 
 create index custody_events_chain_idx on public.custody_events(evidence_id, chain_index);
 
-drop policy "members read custody with MFA" on public.custody_events;
-create policy "members read custody of evidence they can access" on public.custody_events
-for select to authenticated
-using ( (select private.can_access_evidence(evidence_id)) );
+alter policy "members read custody with MFA" on public.custody_events
+  rename to "members read custody of evidence they can access";
+alter policy "members read custody of evidence they can access" on public.custody_events
+  using ( (select private.can_access_evidence(evidence_id)) );
 
 -- Clients may record only a view, a note or a tag change directly. Ingest, verification,
 -- downloads and every other action go through the functions below.
-drop policy "members record custody with MFA" on public.custody_events;
-create policy "members record views, notes and tags" on public.custody_events
-for insert to authenticated
+alter policy "members record custody with MFA" on public.custody_events
+  rename to "members record views, notes and tags";
+alter policy "members record views, notes and tags" on public.custody_events
 with check (
   (select private.can_access_evidence(evidence_id))
   and (
