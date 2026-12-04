@@ -3,3 +3,5 @@
 backend
 supabase
 docs
+services/
+tests/
