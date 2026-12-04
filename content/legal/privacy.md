@@ -34,7 +34,8 @@ Do not send case evidence, confidential personal information, or details about a
 
 We use a small number of providers who process data on our behalf under contract:
 
-- **Cloudflare** hosts the website, protects forms from spam (Turnstile) and provides cookie-free analytics.
+- **Vercel** hosts the website and runs the code that receives form submissions. Like any web host, it processes request data such as IP addresses to deliver pages and keep the service secure. Vercel may process this data in the United States.
+- **Cloudflare** protects forms from spam (Turnstile) and provides cookie-free analytics.
 - **Supabase** stores form submissions and Evidence System data in its Canada (Central) region.
 - **Resend** delivers notification emails to our team. Email content may be processed in the United States.
 

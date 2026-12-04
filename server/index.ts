@@ -1,5 +1,5 @@
-// Local production preview server. Production hosting is Cloudflare Pages (see docs/DEPLOY.md),
-// which serves the same built files plus the functions in /functions.
+// Local production preview server. Production hosting is Vercel (see docs/DEPLOY.md and
+// vercel.json), which serves the same built files plus the form functions in /api.
 import express from "express";
 import { createServer } from "http";
 import fs from "fs";
