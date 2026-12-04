@@ -7,8 +7,10 @@ import { ASSETS } from '@/lib/site';
 
 const navItems: [string, string][] = [
   ['Platform', '/#services'],
+  ['How it works', '/#how-it-works'],
   ['Impact atlas', '/#impact'],
   ['Data & business case', '/data'],
+  ['Responsible AI', '/#responsible-ai'],
   ['Journal', '/journal'],
   ['About', '/about'],
   ['Pilot program', '/#contact'],

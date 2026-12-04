@@ -12,8 +12,7 @@ export const LINKEDIN_URL = "https://www.linkedin.com/company/openpinna";
 // They replace the former /manus-storage/ paths, which only exist on Manus hosting.
 export const ASSETS = {
   logo: "/brand/openpinna-logo.png",
-  hero: "/brand/openpinna-hero.jpg",
-  community: "/brand/openpinna-community.jpg",
-  evidence: "/brand/openpinna-evidence.jpg",
-  northAmerica: "/brand/north-america-outline.svg",
+  hero: "/brand/openpinna-hero.webp",
+  community: "/brand/openpinna-community.webp",
+  evidence: "/brand/openpinna-evidence.webp",
 } as const;
