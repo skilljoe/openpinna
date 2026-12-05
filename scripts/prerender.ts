@@ -21,15 +21,51 @@ const template = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
 if (!template.includes('<!-- route-head:start -->')) throw new Error('index.html is missing the route-head markers');
 const ROOT_DIV = '<div id="root"></div>';
 if (!template.includes(ROOT_DIV)) throw new Error('index.html is missing an empty root element');
-const { render } = await import(pathToFileURL(path.join(root, 'dist/server/entry-server.js')).href) as { render: (url: string) => string };
+// Preload the two Latin web fonts so headings and body text usually render in their final font
+// on first paint instead of swapping (and shifting) once the fonts arrive.
+const fontFiles = fs.readdirSync(path.join(out, 'assets')).filter((f) => /^(space-grotesk|source-sans-3)-latin-wght-normal-[\w-]+\.woff2$/.test(f));
+if (fontFiles.length !== 2) throw new Error(`Expected 2 Latin font files to preload, found ${fontFiles.length}`);
+const fontPreloads = fontFiles.map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin>`).join('\n');
+const { render } = await import(pathToFileURL(path.join(root, 'dist/server/entry-server.js')).href) as { render: (url: string) => Promise<string> };
+
+// Each public page is its own chunk (client/src/lib/pages.tsx). Preloading the route's chunk and
+// the chunks it imports lets the browser fetch them alongside the main script, so hydration
+// isn't held up by a second round trip. The manifest is only needed here, so it is not deployed.
+type ManifestChunk = { file: string; imports?: string[]; isEntry?: boolean };
+const manifestPath = path.join(out, '.vite/manifest.json');
+const manifest: Record<string, ManifestChunk> = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+fs.rmSync(path.join(out, '.vite'), { recursive: true, force: true });
+function pageModule(route: string): string | undefined {
+  if (route === '/') return 'src/pages/Home.tsx';
+  if (route === '/data') return 'src/pages/DataPage.tsx';
+  if (route === '/about') return 'src/pages/AboutPage.tsx';
+  if (route === '/journal' || route.startsWith('/journal/') || ['/privacy', '/terms', '/security'].includes(route)) return 'src/pages/ContentPages.tsx';
+  return undefined;
+}
+function modulePreloads(route: string): string {
+  const key = pageModule(route);
+  if (!key) return '';
+  if (!manifest[key]) throw new Error(`No chunk for ${key} in the Vite manifest`);
+  const files = new Set<string>();
+  const visit = (k: string) => {
+    const chunk = manifest[k];
+    if (!chunk || chunk.isEntry || files.has(chunk.file)) return;
+    files.add(chunk.file);
+    chunk.imports?.forEach(visit);
+  };
+  visit(key);
+  return [...files].map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`).join('\n');
+}
 
 const routes = allRoutes(seo, articles);
 for (const route of routes) {
   const meta = metaFor(route, seo, articles);
   if (!meta) throw new Error(`No metadata for ${route}`);
   let html = template.replace(/<!-- route-head:start -->[\s\S]*?<!-- route-head:end -->/, headTags(meta, seo));
+  const preloads = [fontPreloads, modulePreloads(route)].filter(Boolean).join('\n');
+  html = html.replace('</head>', () => `${preloads}\n</head>`);
   if (!route.startsWith('/evidence')) {
-    const body = render(route);
+    const body = await render(route);
     if (body.length < 200) throw new Error(`Prerendered body for ${route} is suspiciously short`);
     html = html.replace(ROOT_DIV, () => `<div id="root">${body}</div>`);
   }

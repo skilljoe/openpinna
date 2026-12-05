@@ -4,7 +4,9 @@
 import { renderToString } from 'react-dom/server';
 import { Router } from 'wouter';
 import App from './App';
+import { preloadPublicPages } from './lib/pages';
 
-export function render(url: string) {
+export async function render(url: string) {
+  await preloadPublicPages(); // pages render synchronously once loaded (lib/pages.tsx)
   return renderToString(<Router ssrPath={url}><App /></Router>);
 }

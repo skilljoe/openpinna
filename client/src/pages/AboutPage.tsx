@@ -2,7 +2,6 @@ import { ArrowLeft, ArrowUpRight, Check, ShieldCheck, ArrowRight } from "lucide-
 import { Link } from "wouter";
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
-import "@/data-page.css";
 
 export default function AboutPage() {
   return <div className="data-page about-page">
