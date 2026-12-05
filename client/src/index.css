@@ -303,3 +303,77 @@ p { color:var(--muted); }
 .ws-preview audio { width:100%; }
 .ws-preview small { display:block; margin-top:10px; color:rgba(255,255,255,.65); font-size:11px; overflow-wrap:anywhere; }
 @media (max-width:900px) { .ws-dropzone { grid-template-columns:1fr; } .ws-table thead { display:none; } .ws-table tr { display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid var(--line); } .ws-table td { border:0; padding:6px 8px; } .ws-table td:first-child { grid-column:1 / -1; padding-top:12px; } .ws-item-badges { align-items:flex-start; } }
+
+/* Evidence workspace: retention, legal holds, disposal, disclosure and manifests (CaseGovernance). */
+.gov { display:grid; gap:18px; margin-top:22px; }
+.gov-card { background:#fff; border:1px solid var(--line); padding:clamp(18px,3vw,28px); display:grid; gap:14px; }
+.gov-card-top { display:flex; gap:12px; align-items:start; color:var(--violet); }
+.gov-card-top svg { flex:none; margin-top:2px; }
+.gov-card-top > div { display:grid; gap:4px; }
+.gov-card-top strong { color:var(--ink); font-family:'Space Grotesk Variable','Space Grotesk','Space Grotesk Fallback',sans-serif; font-size:16px; }
+.gov-card-top small { color:var(--muted); font-size:13px; max-width:760px; line-height:1.45; }
+.gov-card-top a { color:var(--violet); text-decoration:underline; }
+.gov .ws-inline-form select { width:100%; min-height:40px; border:1px solid var(--line); background:#fcfcfb; padding:9px 11px; font:inherit; outline:none; }
+.gov .ws-inline-form select:focus { border-color:var(--violet); box-shadow:0 0 0 3px rgba(91,59,196,.12); }
+.gov-table td .ws-inline-form { flex-wrap:wrap; }
+.gov-table .ws-status { display:inline-flex; align-items:center; gap:4px; white-space:normal; }
+.gov-sub { display:grid; gap:12px; padding-top:14px; border-top:1px solid var(--line); }
+.gov-sub > strong { display:flex; align-items:center; gap:7px; font-family:'Space Grotesk Variable','Space Grotesk','Space Grotesk Fallback',sans-serif; font-size:14px; }
+.gov-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.gov-list > li { display:grid; gap:5px; padding:12px 14px; background:#f7f8f9; border-left:2px solid var(--violet); font-size:13px; overflow-wrap:anywhere; }
+.gov-list > li.is-muted { border-left-color:#c9ccd1; color:var(--muted); }
+.gov-list > li small { color:var(--muted); font-size:12px; line-height:1.4; }
+.gov-list .custody-badge { padding:3px 6px; }
+.custody-badge.is-muted { color:var(--muted); background:#eef1f4; }
+.gov-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.gov-actions .link-button,.gov-list .link-button { display:inline-flex; align-items:center; gap:5px; }
+.gov-form { display:grid; gap:12px; max-width:640px; }
+.gov-form label:not(.checkbox-label) { display:block; font-family:'Space Grotesk Variable','Space Grotesk','Space Grotesk Fallback',sans-serif; font-size:12px; font-weight:700; }
+.gov-form label span { color:var(--muted); font-weight:400; }
+.gov-form input:not([type=checkbox]),.gov-form select { display:block; margin-top:6px; width:100%; min-height:40px; border:1px solid var(--line); background:#fcfcfb; padding:9px 11px; font:inherit; font-family:'Source Sans 3 Variable','Source Sans 3','Source Sans 3 Fallback',sans-serif; font-weight:400; outline:none; }
+.gov-form input:focus,.gov-form select:focus { border-color:var(--violet); box-shadow:0 0 0 3px rgba(91,59,196,.12); }
+.gov-form fieldset { border:1px solid var(--line); padding:10px 14px 12px; margin:0; display:grid; gap:8px; }
+.gov-form legend { padding:0 6px; font-family:'Space Grotesk Variable','Space Grotesk','Space Grotesk Fallback',sans-serif; font-size:12px; font-weight:700; }
+.gov-form .button { justify-self:start; width:auto !important; display:inline-flex; align-items:center; gap:8px; }
+.gov-card > .button { justify-self:start; display:inline-flex; align-items:center; gap:8px; }
+.gov-card > .custody-clear { justify-self:start; }
+.gov-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.gov-note { margin:0; padding:10px 12px; background:#fff7e6; color:#7a4b00; font-size:13px; }
+.gov-empty { margin:0; color:var(--muted); font-size:13px; }
+.gov-error { color:#a3261f !important; }
+.gov-danger { color:#a3261f !important; border-color:rgba(163,38,31,.35) !important; }
+.gov-link { display:grid; gap:8px; padding:14px; background:#f1ebf9; border:1px solid #dfd4ee; }
+.gov-link strong { font-family:'Space Grotesk Variable','Space Grotesk','Space Grotesk Fallback',sans-serif; font-size:13px; }
+.gov-link code { display:block; padding:9px 10px; background:#fff; font-size:12px; overflow-wrap:anywhere; user-select:all; }
+.gov-link small { color:var(--muted); font-size:12px; }
+.gov-log { margin:4px 0 0; padding-left:18px; display:grid; gap:4px; color:var(--muted); font-size:12px; }
+@media (max-width:600px) { .gov-row { grid-template-columns:1fr; } }
+
+/* Disclosure recipient page and public manifest verifier. */
+.disclose-page { position:relative; }
+.disclose-watermark { position:fixed; inset:-20%; z-index:50; pointer-events:none; display:flex; flex-wrap:wrap; gap:70px 90px; align-content:flex-start; transform:rotate(-24deg); opacity:.075; overflow:hidden; user-select:none; }
+.disclose-watermark span { color:var(--ink); font-family:'Space Grotesk Variable','Space Grotesk','Space Grotesk Fallback',sans-serif; font-size:15px; font-weight:700; white-space:nowrap; }
+.disclose-tag { margin-left:auto; display:flex; align-items:center; gap:7px; color:var(--violet); font-family:'Space Grotesk Variable','Space Grotesk','Space Grotesk Fallback',sans-serif; font-size:12px; font-weight:700; }
+.disclose-main { display:grid; gap:20px; padding-top:clamp(36px,6vw,70px); padding-bottom:clamp(50px,8vw,90px); max-width:980px; }
+.disclose-main .custody-card { display:grid; gap:14px; }
+.disclose-title { font-size:clamp(30px,4vw,44px); margin:0; }
+.disclose-help { margin:0; color:var(--muted); font-size:14px; line-height:1.5; max-width:760px; }
+.disclose-help svg { display:inline-block; vertical-align:-2px; color:var(--violet); }
+.disclose-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px 24px; margin:0; }
+.disclose-facts dt { color:var(--muted); font-family:'Space Grotesk Variable','Space Grotesk','Space Grotesk Fallback',sans-serif; font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+.disclose-facts dd { margin:3px 0 0; font-size:14px; overflow-wrap:anywhere; }
+.disclose-items .custody-hash { font-size:11px; overflow-wrap:anywhere; }
+.disclose-preview-media { position:relative; overflow:hidden; }
+.disclose-preview-mark { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-18deg); pointer-events:none; color:rgba(255,255,255,.35); font-family:'Space Grotesk Variable','Space Grotesk','Space Grotesk Fallback',sans-serif; font-size:clamp(12px,1.6vw,18px); font-weight:700; white-space:nowrap; text-shadow:0 1px 2px rgba(0,0,0,.5); }
+.disclose-steps { margin:0; padding-left:20px; display:grid; gap:8px; font-size:14px; color:var(--ink); }
+.disclose-steps a { color:var(--violet); text-decoration:underline; }
+.disclose-steps code,.gov-card-top code { font-size:12px; background:#f1ebf9; padding:1px 5px; overflow-wrap:anywhere; }
+.disclose-main > .custody-card > .button { justify-self:start; display:inline-flex; align-items:center; gap:8px; }
+.verify-verdict { display:flex; gap:12px; align-items:center; padding:14px 16px; background:#e5f3e9; color:#287244; }
+.verify-verdict.is-broken { background:#fbe9e7; color:#a3261f; }
+.verify-verdict > div { display:grid; gap:2px; }
+.verify-verdict strong { font-family:'Space Grotesk Variable','Space Grotesk','Space Grotesk Fallback',sans-serif; font-size:16px; }
+.verify-verdict small { color:var(--ink); font-size:13px; }
+.gov-list > li.verify-bad { border-left-color:#a3261f; }
+@media print { .disclose-watermark { position:absolute; opacity:.12; } }
+.gov-form .checkbox-label { font-size:14px; }

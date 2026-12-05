@@ -23,7 +23,7 @@ export function metaFor(path: string, seo: SeoConfig, articles: ArticleMeta[]): 
 }
 
 export function allRoutes(seo: SeoConfig, articles: ArticleMeta[]) {
-  return [...Object.keys(seo.routes), ...articles.map((a) => `/journal/${a.slug}`), '/evidence/workspace', '/evidence/request', '/evidence/reset'];
+  return [...Object.keys(seo.routes), ...articles.map((a) => `/journal/${a.slug}`), '/evidence/workspace', '/evidence/request', '/evidence/reset', '/evidence/disclose', '/evidence/verify'];
 }
 
 export function headTags(m: RouteMeta, seo: SeoConfig) {

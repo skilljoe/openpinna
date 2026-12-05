@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# End-to-end test of the evidence upload flow: a throwaway Postgres 16 with every migration,
-# an S3-compatible server with Object Lock (moto), then tests/e2e/evidence-flow.test.ts.
+# End-to-end tests of the evidence upload flow and phase 2 (holds, disposal, disclosure): a throwaway Postgres 16 with every migration,
+# an S3-compatible server with Object Lock (moto), then tests/e2e/*.test.ts.
 # Usage: tests/e2e/run.sh   (needs Postgres 16 binaries, Node 22+, and `moto_server` on PATH
 #        or MOTO_SERVER=/path/to/moto_server; install with: pip install "moto[server]")
 set -euo pipefail
@@ -18,4 +18,4 @@ $PSQL -f supabase/tests/local_auth_stub.sql >/dev/null
 for f in supabase/migrations/*.sql; do $PSQL -f "$f" >/dev/null; done
 for i in $(seq 50); do curl -s --noproxy "*" "http://127.0.0.1:$PORT" >/dev/null && break; sleep 0.2; done
 E2E_DATABASE_URL="postgresql://postgres@/postgres?host=$D&port=5498" E2E_S3_ENDPOINT="http://127.0.0.1:$PORT" \
-  node --test --experimental-strip-types tests/e2e/evidence-flow.test.ts
+  node --test --test-concurrency=1 --experimental-strip-types --import ./tests/ts-resolve.mjs tests/e2e/evidence-flow.test.ts tests/e2e/governance-flow.test.ts

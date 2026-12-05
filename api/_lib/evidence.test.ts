@@ -31,6 +31,9 @@ function fakeStorage(parts: { PartNumber: number; ETag: string; Size: number }[]
     async abort(...a) { calls.push(["abort", ...a]); },
     async size(...a) { calls.push(["size", ...a]); return storedSize; },
     async signGet(b, k, v, d, ttl) { calls.push(["signGet", b, k, v, d, ttl]); return `https://s3/${k}?get`; },
+    async setLegalHold(...a) { calls.push(["setLegalHold", ...a]); },
+    async deleteAllVersions(...a) { calls.push(["deleteAllVersions", ...a]); return 1; },
+    async exists(...a) { calls.push(["exists", ...a]); return false; },
   };
   return { storage, calls };
 }

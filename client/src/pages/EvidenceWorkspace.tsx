@@ -11,6 +11,7 @@ import {
   myMemberships, recordView, setCaseStatus, signOut, verifyChain, type CaseRecord, type CustodyEntry, type EvidenceItem, type LinkCheck, type Membership,
 } from "@/lib/evidenceApi";
 import { uploadEvidence, type UploadProgress } from "@/lib/evidenceUpload";
+import { CaseGovernance } from "./evidence/CaseGovernance";
 import { SUPPORT_EMAIL } from "@/lib/site";
 
 // Illustrative preview of the review tools that are still being built. Never real case data.
@@ -39,14 +40,18 @@ const formatBytes = (n?: number | null) => {
   return `${i ? v.toFixed(1) : v} ${units[i]}`;
 };
 const STATUS_TEXT: Record<string, string> = {
-  uploading: "Uploading", verifying: "Integrity check running", verified: "Verified", mismatch: "Hash mismatch", failed: "Check failed", cancelled: "Cancelled",
+  uploading: "Uploading", verifying: "Integrity check running", verified: "Verified", mismatch: "Hash mismatch", failed: "Check failed", cancelled: "Cancelled", disposed: "Disposed",
 };
 const ACTION_TEXT: Record<string, string> = {
   INGEST_STARTED: "Upload started", UPLOAD_RECEIVED: "Upload received", UPLOAD_CANCELLED: "Upload cancelled", HASH_VERIFIED: "Integrity verified",
   HASH_MISMATCH: "Integrity mismatch", VERIFICATION_FAILED: "Integrity check failed", UPLOAD_VERIFIED: "Upload verified", VIEW: "Viewed",
   DOWNLOAD: "Downloaded", NOTE: "Note", TAG_UPDATE: "Tags updated", SHARE: "Shared", EXPORT: "Exported", SEAL: "Sealed",
+  DISCLOSED: "Disclosed", DISCLOSURE_OPENED: "Opened by disclosure recipient", DISCLOSURE_REVOKED: "Disclosure revoked", HOLD_PLACED: "Legal hold placed",
+  HOLD_RELEASED: "Legal hold released", DISPOSITION_REQUESTED: "Disposal requested", DISPOSITION_APPROVED: "Disposal approved", DISPOSITION_REJECTED: "Disposal rejected", DISPOSED: "Disposed",
 };
-const SYSTEM_ACTORS: Record<string, string> = { "system:integrity-worker": "OpenPinna integrity check" };
+const SYSTEM_ACTORS: Record<string, string> = {
+  "system:integrity-worker": "OpenPinna integrity check", "system:disclosure-portal": "Disclosure recipient (via secure link)", "system:storage-service": "OpenPinna storage service",
+};
 const PHASE_TEXT: Record<UploadProgress["phase"], string> = {
   hashing: "Fingerprinting (SHA-256)", uploading: "Sending to secure storage", finishing: "Confirming every byte arrived", verifying: "Received. Independent integrity check running.", verified: "Verified: the stored file matches this device's fingerprint", mismatch: "Stored file does not match this device's fingerprint", cancelled: "Cancelled", error: "Stopped",
 };
@@ -152,8 +157,7 @@ export default function EvidenceWorkspace() {
     const next = activeCase.status === "open" ? "closed" : "open";
     try {
       await setCaseStatus(activeCase.id, next);
-      const updated = { ...activeCase, status: next } as CaseRecord;
-      setActiveCase(updated); setCases((all) => all.map((c) => (c.id === updated.id ? updated : c)));
+      await refreshCase(activeCase.id);
     } catch (error) { setCaseMessage(error instanceof Error ? error.message : "The case could not be updated."); }
   }
 
@@ -210,6 +214,16 @@ export default function EvidenceWorkspace() {
     if (!selected) return;
     const fresh = await getEvidence(selected.id).catch(() => null);
     if (fresh) { setSelected(fresh); await loadCustody(fresh).catch(() => undefined); }
+  }
+
+  // Reloads cases and this case's items after a change made elsewhere (closure date, retention
+  // policy, holds, disposal), so the screen always shows what the database now holds.
+  async function refreshCase(caseId: string) {
+    const [list, fresh] = await Promise.all([listCases(), listEvidence(caseId)]);
+    setCases(list); setItems(fresh);
+    const current = list.find((c) => c.id === caseId);
+    if (current) setActiveCase(current);
+    if (selected) { const s = fresh.find((i) => i.id === selected.id); if (s) { setSelected(s); await loadCustody(s).catch(() => undefined); } }
   }
 
   async function logout() { await signOut().catch(() => undefined); navigate("/evidence"); }
@@ -274,6 +288,7 @@ export default function EvidenceWorkspace() {
         {items.length ? <table className="ws-table"><thead><tr><th scope="col">Item</th><th scope="col">Type</th><th scope="col">Size</th><th scope="col">Captured</th><th scope="col">Integrity</th></tr></thead><tbody>{items.map((item) => <tr key={item.id} className={selected?.id === item.id ? "is-selected" : ""}><td><button type="button" className="link-button" onClick={() => openItem(item)}>{item.title}</button>{item.original_filename && item.original_filename !== item.title && <small>{item.original_filename}</small>}</td><td>{item.kind}</td><td>{formatBytes(item.size_bytes)}</td><td>{item.captured_at ? formatTimestamp(item.captured_at) : "Not recorded"}</td><td><span className={`ws-status is-${item.status}`}>{STATUS_TEXT[item.status ?? ""] ?? item.status}</span></td></tr>)}</tbody></table>
           : <p className="login-message">{canWrite(caseRole) ? "No evidence in this case yet. Add the first file above." : "No evidence has been added to this case yet."}</p>}
       </div>
+      <CaseGovernance caseRecord={activeCase} items={items} role={caseRole} onChanged={() => refreshCase(activeCase.id)} />
     </section>}
 
     <section className="custody-section shell" id="custody" aria-labelledby="custody-heading">
@@ -287,7 +302,7 @@ export default function EvidenceWorkspace() {
             <button type="button" className="custody-clear" onClick={openFile} disabled={busy}><Eye size={14} aria-hidden /> Open file</button>
             {!askReason ? <button type="button" className="custody-clear" onClick={() => setAskReason(true)}><Download size={14} aria-hidden /> Download</button>
               : <form className="ws-inline-form" onSubmit={downloadFile}><label><span className="sr-only">Reason for download</span><input required minLength={5} maxLength={2000} value={downloadReason} onChange={(e) => setDownloadReason(e.target.value)} placeholder="Reason, e.g. Crown disclosure request 24-001" /></label><button type="submit" className="custody-clear" disabled={busy}>Download</button><button type="button" className="link-button" onClick={() => setAskReason(false)}>Cancel</button></form>}
-          </> : <span className="ws-hint">{selected.status === "mismatch" ? "The stored file does not match what the uploading device sent. It cannot be opened; contact your administrator." : selected.status === "failed" ? "The stored file could not be read for its integrity check. Contact your administrator." : selected.status === "cancelled" ? "This upload was cancelled before it finished." : <>The file opens once its integrity check passes. <button type="button" className="link-button" onClick={refreshSelected}>Refresh</button></>}</span>}
+          </> : <span className="ws-hint">{selected.status === "mismatch" ? "The stored file does not match what the uploading device sent. It cannot be opened; contact your administrator." : selected.status === "failed" ? "The stored file could not be read for its integrity check. Contact your administrator." : selected.status === "cancelled" ? "This upload was cancelled before it finished." : selected.status === "disposed" ? "This file was disposed of under its retention schedule after two approvals. Its record and full custody history are kept." : <>The file opens once its integrity check passes. <button type="button" className="link-button" onClick={refreshSelected}>Refresh</button></>}</span>}
           {itemRole && itemRole !== "viewer" && <form className="ws-inline-form" onSubmit={submitNote}><label><span className="sr-only">Add a note to the custody history</span><input maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note to the custody history" /></label><button type="submit" className="custody-clear" disabled={busy || !note.trim()}><MessageSquarePlus size={14} aria-hidden /> Add note</button></form>}
         </div>}
         {itemMessage && <p className="login-message" role="status">{itemMessage}</p>}

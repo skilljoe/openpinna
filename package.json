@@ -10,7 +10,7 @@
     "preview": "vite preview --host",
     "check": "tsc --noEmit",
     "format": "prettier --write .",
-    "test": "node --test --experimental-strip-types 'api/**/*.test.ts' 'client/src/**/*.test.ts' 'services/integrity-worker/src/**/*.test.ts'",
+    "test": "node --test --experimental-strip-types --import ./tests/ts-resolve.mjs 'api/**/*.test.ts' 'client/src/**/*.test.ts' 'services/integrity-worker/src/**/*.test.ts'",
     "test:db": "bash supabase/tests/run_local.sh",
     "test:e2e": "bash tests/e2e/run.sh",
     "images": "node --experimental-strip-types scripts/images.ts"
