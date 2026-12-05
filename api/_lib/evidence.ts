@@ -26,7 +26,7 @@ import {
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import pg from "pg";
 // Types only: erased at build time, so this file has no runtime import outside api/. The route
-// (api/evidence/verify.ts) passes the shared check function in.
+// (POST /api/evidence/verify, in api/_lib/routes.ts) passes the shared check function in.
 import type { Db, Job, ObjectStore, Outcome, processJob as ProcessJob } from "../../shared/integrity-core.ts";
 
 export const MiB = 1024 * 1024;

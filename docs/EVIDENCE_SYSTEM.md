@@ -11,11 +11,11 @@ Phase 2 adds Crown disclosure packages (expiring, revocable private links with a
 | Part | Where | What it does |
 | --- | --- | --- |
 | Database | `supabase/migrations/` | Organizations, roles, cases (optionally restricted), evidence, custody chain v2, audit chain, integrity job queue. Row-level security plus security-definer functions; clients cannot update or delete history. |
-| File API | `api/evidence/*.ts`, `api/_lib/evidence.ts` | Signs 15-minute upload-part links and 5-minute view/download links. Holds no access rules: every decision is a database function called with the member's own token. |
-| Integrity check | `shared/integrity-core.ts` | Re-hashes the stored object (never the uploader's copy) and records VERIFIED, MISMATCH or FAILED. Used by the worker and by `api/evidence/verify.ts`. |
+| File API | `api/evidence/[action].ts` (one function for every `/api/evidence/*` endpoint, listed in `api/_lib/routes.ts`; the Hobby plan allows 12 functions per deployment), `api/_lib/evidence.ts` | Signs 15-minute upload-part links and 5-minute view/download links. Holds no access rules: every decision is a database function called with the member's own token. |
+| Integrity check | `shared/integrity-core.ts` | Re-hashes the stored object (never the uploader's copy) and records VERIFIED, MISMATCH or FAILED. Used by the worker and by `POST /api/evidence/verify`. |
 | Integrity worker | `services/integrity-worker/` | Long-running service for files of any size. Listens for new jobs and polls as a fallback. |
 | Workspace | `client/src/pages/EvidenceWorkspace.tsx`, `client/src/lib/evidenceUpload.ts` | Cases, drag-and-drop upload with progress, integrity status, file viewer, reasoned downloads, notes, custody timeline re-verified in the browser. |
-| Governance | `supabase/migrations/20261206000*`, `api/_lib/governance.ts`, `api/evidence/{hold-*,dispose,manifest,signing-key}.ts`, `api/disclosure/*.ts`, `client/src/pages/evidence/CaseGovernance.tsx` | Retention, holds, disposal, disclosure and manifests (phase 2, below). |
+| Governance | `supabase/migrations/20261206000*`, `api/_lib/governance.ts`, `api/_lib/routes.ts` (`/api/evidence/{hold-*,dispose,manifest,signing-key}`, `/api/disclosure/*`), `client/src/pages/evidence/CaseGovernance.tsx` | Retention, holds, disposal, disclosure and manifests (phase 2, below). |
 | Recipient page | `client/src/pages/DisclosurePortal.tsx` (`/evidence/disclose#<token>`) | What a disclosure recipient sees: the package, exact originals, the watermark, the manifest. |
 | Verifier | `shared/custody.ts`, `client/src/pages/VerifyManifest.tsx` (`/evidence/verify`), `tools/verify-manifest.ts` | Checks a manifest's signature, every custody hash and each file, in the browser or offline. |
 
