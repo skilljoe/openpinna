@@ -317,4 +317,243 @@ from pg_policies where schemaname = 'public' and tablename in ('evidence_items',
 select with_check = 'false' as old_insert_policy_refuses_all
 from pg_policies where schemaname = 'public' and policyname = 'no direct evidence inserts';
 
+
+-- 18. Retention schedules: admins define them, case managers assign them, the clock starts at closure.
+insert into auth.users (id, email) values ('77777777-7777-7777-7777-777777777777','admin2@a.test');
+insert into public.memberships values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','77777777-7777-7777-7777-777777777777','admin');
+grant execute on function pg_temp.expect_error(text, text) to evidence_service;
+select evidence_id as ev2 from second \gset
+select pg_temp.as_user('44444444-4444-4444-4444-444444444444','aal2');
+set role authenticated;
+insert into public.retention_policies (id, org_id, name, offence_category, retention_days, basis) values
+ ('d0000000-0000-0000-0000-000000000001','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','Summary offences: 30 days','Summary conviction',30,'Test schedule'),
+ ('d0000000-0000-0000-0000-000000000002','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','Homicide: keep','Homicide',null,'Kept indefinitely');
+select pg_temp.expect_error($$update public.retention_policies set retention_days = 1$$, 'changing a policy length');
+update public.retention_policies set basis = 'Records schedule 4.2' where id = 'd0000000-0000-0000-0000-000000000001';
+reset role;
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111','aal2');
+set role authenticated;
+select count(*) = 2 as members_read_policies from public.retention_policies;
+select pg_temp.expect_error($$insert into public.retention_policies (org_id, name, offence_category, retention_days) values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','x','x',1)$$, 'investigator adds a policy');
+select pg_temp.expect_error($$update public.cases set retention_policy_id = 'd0000000-0000-0000-0000-000000000001'$$, 'setting retention by direct update');
+select public.set_case_retention('c0000000-0000-0000-0000-00000000000a', 'd0000000-0000-0000-0000-000000000001');
+select retention_policy_id = 'd0000000-0000-0000-0000-000000000001' and closed_at is null as retention_assigned
+from public.cases where id = 'c0000000-0000-0000-0000-00000000000a';
+select retain_until is null and disposal_blocker like '%no retention end date%' as open_case_has_no_end
+from public.retention_status('c0000000-0000-0000-0000-00000000000a') where evidence_id = :'ev1';
+reset role;
+select pg_temp.as_user('22222222-2222-2222-2222-222222222222','aal2');
+set role authenticated;
+select pg_temp.expect_error($$select public.set_case_retention('c0000000-0000-0000-0000-00000000000a', null)$$, 'viewer changes retention');
+reset role;
+select pg_temp.as_user('33333333-3333-3333-3333-333333333333','aal2');
+set role authenticated;
+select count(*) = 0 as cross_org_policies_hidden from public.retention_policies;
+select count(*) = 0 as cross_org_retention_status_empty from public.retention_status('c0000000-0000-0000-0000-00000000000a');
+reset role;
+
+-- 19. Disclosure: verified items only, a secret link whose hash alone is stored, every access logged.
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111','aal2');
+set role authenticated;
+select pg_temp.expect_error(format($f$select * from public.create_disclosure_package('c0000000-0000-0000-0000-00000000000a','Pkg','Crown',null,null,'Crown disclosure',now()+interval '7 days',array[%L::uuid, (select evidence_id from second)])$f$, :'ev1'), 'disclosing a mismatched item');
+select pg_temp.expect_error(format($f$select * from public.create_disclosure_package('c0000000-0000-0000-0000-00000000000a','Pkg','Crown',null,null,'Crown disclosure',now()+interval '120 days',array[%L::uuid])$f$, :'ev1'), 'disclosure link longer than 90 days');
+select pg_temp.expect_error(format($f$select * from public.create_disclosure_package('c0000000-0000-0000-0000-00000000000a','Pkg','Crown',null,'not-an-email','Crown disclosure',now()+interval '7 days',array[%L::uuid])$f$, :'ev1'), 'bad recipient email');
+select package_id as pkg, token as tok from public.create_disclosure_package('c0000000-0000-0000-0000-00000000000a',
+  'Initial disclosure', 'J. Smith', 'Crown Attorney''s Office', 'jsmith@crown.test', 'Crown disclosure, R. v. Doe', now() + interval '7 days', array[:'ev1'::uuid]) \gset
+select length(:'tok') = 43 as token_is_256_bits;
+select action = 'DISCLOSED' and note like 'Disclosed in package ' || :'pkg' || '%' and note not like '%Smith%' as disclosure_in_custody
+from public.custody_events where evidence_id = :'ev1' order by chain_index desc limit 1;
+select count(*) = 1 as package_visible from public.disclosure_packages;
+select pg_temp.expect_error($$select token_hash from public.disclosure_packages$$, 'reading the token hash');
+reset role;
+select pg_temp.as_user('22222222-2222-2222-2222-222222222222','aal2');
+set role authenticated;
+select pg_temp.expect_error(format($f$select * from public.create_disclosure_package('c0000000-0000-0000-0000-00000000000a','Pkg','Crown',null,null,'Crown disclosure',now()+interval '7 days',array[%L::uuid])$f$, :'ev1'), 'viewer discloses');
+select pg_temp.expect_error(format('select worker.disclosure_open(%L, null, null)', :'tok'), 'member calls the recipient service');
+reset role;
+select set_config('request.jwt.claims', '', false);
+set role anon;
+select pg_temp.expect_error(format('select worker.disclosure_open(%L, null, null)', :'tok'), 'anon calls the recipient service');
+reset role;
+set role evidence_service;
+select (worker.disclosure_open(:'tok', '203.0.113.7', 'Test browser')) -> 'items' -> 0 ->> 'sha256' = repeat('a',64) as recipient_sees_items;
+select pg_temp.expect_error($$select worker.disclosure_open('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', null, null)$$, 'a guessed link');
+select pg_temp.expect_error(format('select * from worker.disclosure_file(%L, %L, %L, null, null)', :'tok', :'ev2', 'VIEW'), 'a file outside the package');
+select storage_key like 'org/%/original' and storage_version_id = 'v-001' and recipient_name = 'J. Smith' as recipient_gets_file
+from worker.disclosure_file(:'tok', :'ev1', 'DOWNLOAD', '203.0.113.7', 'Test browser');
+select jsonb_array_length((worker.disclosure_manifest(:'tok', null, null)) -> 'items' -> 0 -> 'custody') > 3 as recipient_manifest_has_chain;
+reset role;
+select actor_id is null and actor_label = 'system:disclosure-portal' and action = 'DISCLOSURE_OPENED' and note like 'Downloaded by the recipient%' as recipient_download_in_custody
+from public.custody_events where evidence_id = :'ev1' order by chain_index desc limit 1;
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111','aal2');
+set role authenticated;
+select count(*) = 3 and count(*) filter (where action = 'downloaded' and ip = '203.0.113.7') = 1 as access_logged
+from public.disclosure_access_log where package_id = :'pkg';
+reset role;
+select pg_temp.as_user('33333333-3333-3333-3333-333333333333','aal2');
+set role authenticated;
+select count(*) = 0 as cross_org_disclosures_hidden from public.disclosure_packages;
+select count(*) = 0 as cross_org_access_log_hidden from public.disclosure_access_log;
+reset role;
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111','aal2');
+set role authenticated;
+select public.revoke_disclosure_package(:'pkg', 'Sent to the wrong office');
+select action = 'DISCLOSURE_REVOKED' as revocation_in_custody from public.custody_events where evidence_id = :'ev1' order by chain_index desc limit 1;
+reset role;
+set role evidence_service;
+select pg_temp.expect_error(format('select worker.disclosure_open(%L, null, null)', :'tok'), 'a revoked link');
+reset role;
+
+-- 20. Verification manifests for members.
+select pg_temp.as_user('22222222-2222-2222-2222-222222222222','aal2');
+set role authenticated;
+select pg_temp.expect_error($$select public.evidence_manifest('c0000000-0000-0000-0000-00000000000a')$$, 'viewer exports a manifest');
+reset role;
+select pg_temp.as_user('55555555-5555-5555-5555-555555555555','aal2');
+set role authenticated;
+select m ->> 'format' = 'openpinna-manifest/1' and jsonb_array_length(m -> 'items') = 2
+   and (m -> 'items' -> 0 -> 'custody' -> -1 ->> 'action') = 'EXPORT' as manifest_built_and_export_recorded
+from (select public.evidence_manifest('c0000000-0000-0000-0000-00000000000a') as m) x;
+reset role;
+
+-- 21. Legal holds: block disposal in the database and queue the storage's own legal hold.
+select pg_temp.as_user('22222222-2222-2222-2222-222222222222','aal2');
+set role authenticated;
+select pg_temp.expect_error($$select public.place_legal_hold('c0000000-0000-0000-0000-00000000000a', null, 'Litigation pending')$$, 'viewer places a hold');
+reset role;
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111','aal2');
+set role authenticated;
+select pg_temp.expect_error($$select public.place_legal_hold('c0000000-0000-0000-0000-00000000000a', null, 'x')$$, 'hold without a reason');
+select public.place_legal_hold('c0000000-0000-0000-0000-00000000000a', null, 'Civil claim filed', 'Court file CV-26-1234') as hold1 \gset
+select count(*) filter (where action = 'HOLD_PLACED') >= 6 as hold_in_every_item_custody from public.custody_events;
+select bool_and(on_hold) as items_on_hold from public.retention_status('c0000000-0000-0000-0000-00000000000a');
+select pg_temp.expect_error(format('select public.release_legal_hold(%L, %L)', :'hold1', 'Claim settled'), 'investigator releases a hold');
+reset role;
+set role evidence_service;
+select count(*) filter (where evidence_id in (:'ev1', :'ev2')) = 2 and bool_and(want_hold) as storage_queue_has_stored_files from worker.storage_hold_queue();
+select worker.record_storage_hold(:'ev1', true);
+select worker.record_storage_hold(:'ev2', null, 'Storage does not support legal holds');
+select count(*) filter (where evidence_id in (:'ev1', :'ev2')) = 0 as queue_waits_after_error from worker.storage_hold_queue();
+reset role;
+select storage_hold_applied as storage_hold_recorded from public.evidence_items where id = :'ev1';
+select actor_label = 'system:storage-service' and note like 'Storage legal hold switched on%' as storage_hold_in_custody
+from public.custody_events where evidence_id = :'ev1' order by chain_index desc limit 1;
+-- Backdate the closure so retention has run out (the closure trigger would otherwise keep the date).
+alter table public.cases disable trigger cases_closure;
+update public.cases set status = 'closed', closed_at = now() - interval '40 days' where id = 'c0000000-0000-0000-0000-00000000000a';
+alter table public.cases enable trigger cases_closure;
+select pg_temp.as_user('44444444-4444-4444-4444-444444444444','aal2');
+set role authenticated;
+select pg_temp.expect_error(format('select public.request_disposition(%L, %L)', :'ev1', 'Retention ended'), 'disposal under a legal hold');
+select pg_temp.expect_error(format('select public.release_legal_hold(%L, %L)', :'hold1', 'no'), 'release without a reason');
+select public.release_legal_hold(:'hold1', 'Claim settled, notice received');
+select bool_and(not on_hold) as hold_released from public.retention_status('c0000000-0000-0000-0000-00000000000a');
+reset role;
+set role evidence_service;
+select bool_and(not want_hold) and count(*) filter (where evidence_id = :'ev1') = 1 as storage_release_queued from worker.storage_hold_queue() where evidence_id = :'ev1';
+select worker.record_storage_hold(:'ev1', false);
+reset role;
+
+-- 22. Disposal: an admin asks, two other admins or auditors approve, then storage confirms.
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111','aal2');
+set role authenticated;
+select pg_temp.expect_error(format('select public.request_disposition(%L, %L)', :'ev1', 'Retention ended'), 'investigator asks for disposal');
+reset role;
+select pg_temp.as_user('44444444-4444-4444-4444-444444444444','aal2');
+set role authenticated;
+select retain_until < now() and disposal_blocker is null as retention_has_run_out
+from public.retention_status('c0000000-0000-0000-0000-00000000000a') where evidence_id = :'ev1';
+select public.request_disposition(:'ev1', 'Retention period under schedule 4.2 has ended') as req1 \gset
+select pg_temp.expect_error(format('select public.request_disposition(%L, %L)', :'ev1', 'Again please'), 'a second open request');
+select pg_temp.expect_error(format('select public.decide_disposition(%L, true)', :'req1'), 'requester approves');
+select pg_temp.expect_error(format('select public.authorize_disposal(%L)', :'req1'), 'carrying out an unapproved disposal');
+reset role;
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111','aal2');
+set role authenticated;
+select pg_temp.expect_error(format('select public.decide_disposition(%L, true)', :'req1'), 'investigator approves');
+reset role;
+select pg_temp.as_user('55555555-5555-5555-5555-555555555555','aal2');
+set role authenticated;
+select public.decide_disposition(:'req1', true, 'Checked the schedule') = 'pending' as first_approval_pending;
+select pg_temp.expect_error(format('select public.decide_disposition(%L, true)', :'req1'), 'approving twice');
+reset role;
+select pg_temp.as_user('77777777-7777-7777-7777-777777777777','aal2');
+set role authenticated;
+select public.decide_disposition(:'req1', true) = 'approved' as second_approval_approves;
+reset role;
+set role evidence_service;
+select pg_temp.expect_error(format('select * from worker.disposal_target(%L)', :'req1'), 'storage deletes before an admin starts it');
+reset role;
+select pg_temp.as_user('44444444-4444-4444-4444-444444444444','aal2');
+set role authenticated;
+select public.authorize_disposal(:'req1');
+reset role;
+set role evidence_service;
+select storage_key like 'org/%/original' and storage_version_id = 'v-001' and blocker is null as disposal_target_given from worker.disposal_target(:'req1');
+select worker.record_disposal(:'req1', 'AccessDenied: object is locked') = 'approved' as failed_delete_recorded;
+reset role;
+select pg_temp.as_user('44444444-4444-4444-4444-444444444444','aal2');
+set role authenticated;
+select public.authorize_disposal(:'req1');
+reset role;
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111','aal2');
+set role authenticated;
+select public.place_legal_hold(null, :'ev1', 'Late preservation request') as hold2 \gset
+reset role;
+set role evidence_service;
+select storage_key is null and blocker like '%legal hold%' as late_hold_stops_deletion from worker.disposal_target(:'req1');
+reset role;
+select status = 'approved' and last_error like '%legal hold%' as request_back_to_approved from public.disposition_requests where id = :'req1';
+select pg_temp.as_user('44444444-4444-4444-4444-444444444444','aal2');
+set role authenticated;
+select public.release_legal_hold(:'hold2', 'Preservation request withdrawn');
+reset role;
+select pg_temp.as_user('44444444-4444-4444-4444-444444444444','aal2');
+set role authenticated;
+select public.authorize_disposal(:'req1');
+reset role;
+set role evidence_service;
+select count(*) = 1 as target_given_again from worker.disposal_target(:'req1');
+select worker.record_disposal(:'req1') = 'disposed' as disposal_recorded;
+reset role;
+select status = 'disposed' as item_disposed from public.evidence_items where id = :'ev1';
+select action = 'DISPOSED' and actor_label = 'system:storage-service'
+   and note like '%55555555-5555-5555-5555-555555555555, 77777777-7777-7777-7777-777777777777%' as disposal_names_approvers
+from public.custody_events where evidence_id = :'ev1' order by chain_index desc limit 1;
+select pg_temp.as_user('22222222-2222-2222-2222-222222222222','aal2');
+set role authenticated;
+select pg_temp.expect_error(format('select public.record_evidence_access(%L, %L, %L)', :'ev1', 'DOWNLOAD', 'After disposal'), 'opening a disposed file');
+select count(*) >= 1 as disposed_record_still_visible from public.evidence_items where id = :'ev1';
+reset role;
+
+-- 22b. A rejection needs a reason and ends the request.
+select pg_temp.as_user('44444444-4444-4444-4444-444444444444','aal2');
+set role authenticated;
+select public.request_disposition(:'ev2', 'Mismatched copy, retention ended') as req2 \gset
+reset role;
+select pg_temp.as_user('55555555-5555-5555-5555-555555555555','aal2');
+set role authenticated;
+select pg_temp.expect_error(format('select public.decide_disposition(%L, false)', :'req2'), 'rejection without a reason');
+select public.decide_disposition(:'req2', false, 'Defence asked to examine the mismatch') = 'rejected' as rejection_recorded;
+reset role;
+
+-- 23. Everything still chains: custody hashes recompute and every chain is contiguous.
+select bool_and(hash_signature = encode(extensions.digest(
+         private.custody_hash_input_v2(prev_hash, evidence_id, chain_index, actor_id, actor_label, action::text, note, file_sha256, created_at), 'sha256'), 'hex'))
+       as phase2_hashes_recompute
+from public.custody_events where hash_version = 2;
+select bool_and(ok and contiguous) as phase2_chains_linked from (
+  select (chain_index = 0 and prev_hash is null)
+      or prev_hash = lag(hash_signature) over (partition by evidence_id order by chain_index) as ok,
+         chain_index = row_number() over (partition by evidence_id order by chain_index) - 1 as contiguous
+  from public.custody_events) x;
+select not has_table_privilege('authenticated', 'public.legal_holds', 'insert')
+   and not has_table_privilege('authenticated', 'public.disposition_requests', 'insert')
+   and not has_table_privilege('authenticated', 'public.disposition_approvals', 'insert')
+   and not has_table_privilege('authenticated', 'public.disclosure_packages', 'insert')
+   and not has_table_privilege('authenticated', 'public.disclosure_access_log', 'insert')
+   and not has_column_privilege('authenticated', 'public.retention_policies', 'retention_days', 'update')
+   and not has_column_privilege('authenticated', 'public.cases', 'retention_policy_id', 'update')
+   as phase2_privileges_minimal;
+
 select 'ALL CHECKS COMPLETED' as result;

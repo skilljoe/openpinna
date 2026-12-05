@@ -13,9 +13,12 @@ import {
   AbortMultipartUploadCommand,
   CompleteMultipartUploadCommand,
   CreateMultipartUploadCommand,
+  DeleteObjectCommand,
   GetObjectCommand,
   HeadObjectCommand,
+  ListObjectVersionsCommand,
   ListPartsCommand,
+  PutObjectLegalHoldCommand,
   S3Client,
   UploadPartCommand,
   type CompletedPart,
@@ -23,7 +26,7 @@ import {
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import pg from "pg";
 // Types only: erased at build time, so this file has no runtime import outside api/. The route
-// (api/evidence/verify.ts) passes the shared check function in.
+// (POST /api/evidence/verify, in api/_lib/routes.ts) passes the shared check function in.
 import type { Db, Job, ObjectStore, Outcome, processJob as ProcessJob } from "../../shared/integrity-core.ts";
 
 export const MiB = 1024 * 1024;
@@ -87,6 +90,11 @@ export interface Storage {
   abort(bucket: string, key: string, uploadId: string): Promise<void>;
   size(bucket: string, key: string): Promise<number>;
   signGet(bucket: string, key: string, versionId: string | null, disposition: string, ttl: number): Promise<string>;
+  // Switches the storage's own legal hold (S3 Object Lock) on or off for one stored version.
+  setLegalHold(bucket: string, key: string, versionId: string | null, on: boolean): Promise<void>;
+  // Permanently deletes every stored version of one object and reports how many were removed.
+  deleteAllVersions(bucket: string, key: string): Promise<number>;
+  exists(bucket: string, key: string): Promise<boolean>;
 }
 
 export function awsStorage(client: S3Client): Storage {
@@ -125,6 +133,41 @@ export function awsStorage(client: S3Client): Storage {
     },
     signGet(Bucket, Key, versionId, ResponseContentDisposition, expiresIn) {
       return getSignedUrl(client, new GetObjectCommand({ Bucket, Key, VersionId: versionId ?? undefined, ResponseContentDisposition }), { expiresIn });
+    },
+    async setLegalHold(Bucket, Key, versionId, on) {
+      await client.send(new PutObjectLegalHoldCommand({ Bucket, Key, VersionId: versionId ?? undefined, LegalHold: { Status: on ? "ON" : "OFF" } }));
+    },
+    async deleteAllVersions(Bucket, Key) {
+      let versions: { VersionId?: string }[] = [];
+      try {
+        let keyMarker: string | undefined, versionMarker: string | undefined;
+        do {
+          const out = await client.send(new ListObjectVersionsCommand({ Bucket, Prefix: Key, KeyMarker: keyMarker, VersionIdMarker: versionMarker }));
+          versions = versions.concat([...(out.Versions ?? []), ...(out.DeleteMarkers ?? [])].filter((v) => v.Key === Key));
+          keyMarker = out.IsTruncated ? out.NextKeyMarker : undefined;
+          versionMarker = out.IsTruncated ? out.NextVersionIdMarker : undefined;
+        } while (keyMarker);
+      } catch (error) {
+        // Storage without versioning support (for example Supabase Storage): one plain delete.
+        if (!/NotImplemented|not implemented|Unsupported/i.test(String((error as Error).name) + String((error as Error).message))) throw error;
+        await client.send(new DeleteObjectCommand({ Bucket, Key }));
+        return 1;
+      }
+      // Originals are written under GOVERNANCE-mode Object Lock. Only an approved disposal reaches
+      // this call, and only the API's storage identity holds s3:BypassGovernanceRetention, so the
+      // lock stops everyone else (and a storage legal hold still stops this call too).
+      for (const v of versions) await client.send(new DeleteObjectCommand({ Bucket, Key, VersionId: v.VersionId, BypassGovernanceRetention: true }));
+      return versions.length;
+    },
+    async exists(Bucket, Key) {
+      try {
+        await client.send(new HeadObjectCommand({ Bucket, Key }));
+        return true;
+      } catch (error) {
+        const e = error as { name?: string; $metadata?: { httpStatusCode?: number } };
+        if (e.name === "NotFound" || e.name === "NoSuchKey" || e.$metadata?.httpStatusCode === 404) return false;
+        throw error;
+      }
     },
   };
 }

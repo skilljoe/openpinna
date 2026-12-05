@@ -13,6 +13,8 @@ const EvidencePortal = lazy(() => import('@/pages/EvidencePortal'));
 const EvidenceWorkspace = lazy(() => import('@/pages/EvidenceWorkspace'));
 const EvidenceRequestAccess = lazy(() => import('@/pages/EvidenceAccess').then((m) => ({ default: m.EvidenceRequestAccess })));
 const EvidenceResetPassword = lazy(() => import('@/pages/EvidenceAccess').then((m) => ({ default: m.EvidenceResetPassword })));
+const DisclosurePortal = lazy(() => import('@/pages/DisclosurePortal'));
+const VerifyManifest = lazy(() => import('@/pages/VerifyManifest'));
 
 function useRouteMeta() {
   const [location] = useLocation();
@@ -64,6 +66,8 @@ export default function App() {
       <Route path="/evidence/workspace" component={EvidenceWorkspace} />
       <Route path="/evidence/request" component={EvidenceRequestAccess} />
       <Route path="/evidence/reset" component={EvidenceResetPassword} />
+      <Route path="/evidence/disclose" component={DisclosurePortal} />
+      <Route path="/evidence/verify" component={VerifyManifest} />
       <Route component={NotFound} />
     </Switch>
   </Suspense>;

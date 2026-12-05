@@ -1,5 +1,5 @@
 // Integrity check core, shared by the long-running worker (services/integrity-worker) and the
-// API's immediate check (api/evidence/verify.ts): re-hash a stored object, record the result.
+// API's immediate check (POST /api/evidence/verify, in api/_lib/routes.ts): re-hash a stored object, record the result.
 // No I/O library is imported here; callers supply the database and storage, tests supply fakes. The worker trusts nothing the uploader sent: it reads the object from storage
 // itself and lets the database compare hashes and sizes (worker.record_integrity_result).
 
