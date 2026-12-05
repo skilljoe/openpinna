@@ -1,0 +1,6 @@
+# How to report a security issue in OpenPinna's website or Evidence System (RFC 9116).
+Contact: mailto:security@openpinna.ca
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://openpinna.ca/.well-known/security.txt
+Policy: https://openpinna.ca/security

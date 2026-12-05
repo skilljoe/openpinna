@@ -21,7 +21,7 @@ export default function Home() {
     <SiteHeader />
     <main id="main">
       <section className="hero-section" id="story">
-        <div className="hero-image" role="img" aria-label="Community and public safety teams reviewing an evidence map" />
+        <picture className="hero-image"><source type="image/avif" srcSet="/brand/responsive/hero-1440.avif 1x, /brand/responsive/hero-1920.avif 2x" /><source type="image/webp" srcSet="/brand/responsive/hero-1440.webp 1x, /brand/responsive/hero-1920.webp 2x" /><img src="/brand/responsive/hero-1920.webp" width={1920} height={1080} fetchPriority="high" alt="Community and public safety teams reviewing an evidence map" /></picture>
         <div className="hero-scrim" />
         <div className="shell hero-content">
           <div className="hero-copy">

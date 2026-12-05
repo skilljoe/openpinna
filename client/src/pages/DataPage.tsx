@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { ATLAS_AS_OF_LABEL, formatMoney, placeName, verifiedPlaces } from "@/lib/atlas";
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
-import "@/data-page.css";
 
 
 export default function DataPage() {

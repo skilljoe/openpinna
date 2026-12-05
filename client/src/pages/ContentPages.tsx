@@ -4,8 +4,9 @@ import { ArrowLeft, FileWarning, ArrowRight } from 'lucide-react';
 import { Link, useParams } from 'wouter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
-import { journal, legal, type Doc } from '@/lib/content';
-import NotFound from '@/pages/NotFound';
+import { journalDocs as journal, legal } from '@/lib/docs';
+import type { Doc } from '@/lib/markdown';
+import { NotFound } from '@/lib/pages'; // loaded only if a slug doesn't exist
 
 function Shell({ children }: { children: React.ReactNode }) {
   return <div className="site-page content-page"><SiteHeader /><main id="main" className="content-main">{children}</main><SiteFooter /></div>;
