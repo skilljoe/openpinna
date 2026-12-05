@@ -80,10 +80,8 @@ using ( (select private.mfa_verified()) and (select private.shares_org(id)) );
 -- their own organization's evidence; every other action still needs an investigator,
 -- auditor or admin. The trigger always sets the actor to the signed-in user.
 
-drop policy "members record custody with MFA" on public.custody_events;
-
-create policy "members record custody with MFA" on public.custody_events
-for insert to authenticated
+-- Changed in place (alter, not drop and re-create) so the policy is never absent.
+alter policy "members record custody with MFA" on public.custody_events
 with check (
   (select private.mfa_verified())
   and (
