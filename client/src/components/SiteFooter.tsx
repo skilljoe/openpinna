@@ -1,13 +1,14 @@
 // Shared footer: mission, navigation, company contacts, legal pages and the data boundary.
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { Mail, ArrowUpRight } from 'lucide-react';
 import { Link } from 'wouter';
-import { ASSETS, CONTACT_EMAIL, FILM_URL, LINKEDIN_URL } from '@/lib/site';
+import { CONTACT_EMAIL, FILM_URL, LINKEDIN_URL } from '@/lib/site';
 
 export function SiteFooter() {
   return <footer className="site-footer">
     <div className="shell footer-grid">
       <div className="footer-brand">
-        <img src={ASSETS.logo} alt="OpenPinna" />
+        <ResponsiveImage name="logo" sizes="150px" alt="OpenPinna" />
         <p>Helping officers and communities reach fairer outcomes through clear, accountable guidance.</p>
       </div>
       <nav aria-label="Explore">

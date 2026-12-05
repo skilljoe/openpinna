@@ -33,7 +33,7 @@ function deployValues(env: Record<string, string>): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, isSsrBuild }) => {
   const env = loadEnv(mode, ROOT, "VITE_");
   return {
     plugins: [react(), tailwindcss(), deployValues(env)],
@@ -44,7 +44,8 @@ export default defineConfig(({ mode }) => {
     },
     envDir: ROOT,
     root: path.resolve(ROOT, "client"),
-    build: { outDir: OUT_DIR, emptyOutDir: true },
+    // The SSR build (client/src/entry-server.tsx) is only used at build time by scripts/prerender.ts.
+    build: isSsrBuild ? { outDir: path.resolve(ROOT, "dist/server"), emptyOutDir: true } : { outDir: OUT_DIR, emptyOutDir: true },
     server: {
       port: 3000,
       strictPort: false,

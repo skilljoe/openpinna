@@ -17,9 +17,11 @@ This is the full plan for applying the December 2026 site audit. Nothing in it r
 
 ## Blockers (owner: Joey)
 
-1. **Point openpinna.ca at Vercel.** openpinna.ca is the company's domain (OpenPinna does not own openpinna.com). Its DNS is at IONOS; see Step 5.
-2. **Delete the duplicate `backend` Vercel project.** It was imported with Root Directory `backend` and fails on every push. The `openpinna` project (repository root) is the real one.
-3. **Supabase project.** The free plan's two-project limit is reached. Upgrade the organization or free a slot, then create project `openpinna` in `ca-central-1`.
+1. ~~**Point openpinna.ca at Vercel.**~~ Done on Dec 4, 2026; see Step 5.
+2. ~~Duplicate Vercel projects.~~ Both removed on Dec 4, 2026. **Keep exactly one Vercel project for this repository: `openpinna`, at the repository root.** Any other project imported from this repo fails on every push and puts a red check on every pull request:
+   - `backend` (Root Directory `backend`, the FastAPI prototype) was deleted on Dec 4, 2026.
+   - `integrity-worker` (Root Directory `services/integrity-worker`) was created and deleted on Dec 4, 2026. `.vercelignore` removes `services/` from every Vercel build on purpose, so that project ends up building the website and fails with "No Output Directory named public". The integrity worker is an always-on process with no web server, and its Dockerfile builds from the repository root, so it runs on a container host instead; see "Production" in [EVIDENCE_SYSTEM.md](EVIDENCE_SYSTEM.md).
+3. ~~**Supabase project.**~~ Project `openpinna` exists in `ca-central-1`; its migrations and settings are in [EVIDENCE_SYSTEM.md](EVIDENCE_SYSTEM.md).
 
 ## Step 1: Supabase
 
@@ -49,7 +51,7 @@ The Evidence System's cases, file storage, integrity check and environment varia
 9. **Shared layout.** Done on public pages: shared header and footer, skip link, Escape closes the menu. The Evidence System keeps its own focused header.
 10. **Film.** Done: plays in a dialog.
 11. **Meta.** Done: per-route title, description, canonical and share tags in each route's own HTML, Organization JSON-LD, generated sitemap, favicon and touch icon from the OpenPinna mark, and the 1200x630 share card at `/og/openpinna-1200x630.jpg`.
-12. **Production build.** Done: Manus plugins removed, Evidence pages load on demand, fonts self-hosted (no Google Fonts in the CSP), Supabase ref added to the CSP at build time. Still to do: render page body text into the HTML at build time (each route currently gets its own metadata, with the body rendered in the browser), and WebP/AVIF images at 1x and 2x.
+12. **Production build.** Done: Manus plugins removed, Evidence pages load on demand, fonts self-hosted (no Google Fonts in the CSP), Supabase ref added to the CSP at build time. Every public page is rendered into its own HTML at build time (`client/src/entry-server.tsx`, `scripts/prerender.ts`) and hydrated in the browser; Leaflet loads separately after the page. Photos and the logo are served as AVIF or WebP at the width each screen needs (`pnpm images`, `client/src/lib/photos.ts`).
 13. **Analytics.** Ready: set `VITE_CF_ANALYTICS_TOKEN` and the build adds the Cloudflare Web Analytics beacon.
 14. **Images.** Done: logo and mark from the pitch deck's embedded logo; the hero, community and evidence photos are the exact files the live site serves. The atlas is an interactive Leaflet map and needs no outline image.
 15. **Matches the live site.** Done: every page compared side by side with the original code on desktop and phone. Two drifts fixed: the How it works and Responsible AI menu links are back, and the platform list shows its numbers again.
@@ -59,7 +61,7 @@ The Evidence System's cases, file storage, integrity check and environment varia
 `vercel.json` holds the build settings, so the dashboard only needs the root directory and the variables.
 
 1. Project → Settings → Build and Deployment:
-   - **Root Directory:** leave empty (the repository root). It must not be `backend`.
+   - **Root Directory:** leave empty (the repository root). It must not be `backend` or anything under `services/`.
    - Framework Preset: Vite. Build command, install command and output directory come from `vercel.json` (`pnpm run build`, `pnpm install --frozen-lockfile`, `dist/public`).
    - Node.js version: 22.x.
 2. Settings → Environment Variables (Production and Preview):

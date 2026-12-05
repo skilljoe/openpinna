@@ -2,6 +2,7 @@
 // organizations and cases, after two-step sign-in). Files go straight from this page to
 // storage; each one is verified by an independent integrity check, and every custody hash is
 // recomputed here in the browser so a reviewer can see for themselves that history is intact.
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Clock3, Download, Eye, FileCheck2, FileText, Filter, FolderOpen, Lock, LogOut, MessageSquarePlus, PlayCircle, Plus, Search, ShieldAlert, ShieldCheck, Sparkles, TriangleAlert, Upload, Video, X } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -10,7 +11,7 @@ import {
   myMemberships, recordView, setCaseStatus, signOut, verifyChain, type CaseRecord, type CustodyEntry, type EvidenceItem, type LinkCheck, type Membership,
 } from "@/lib/evidenceApi";
 import { uploadEvidence, type UploadProgress } from "@/lib/evidenceUpload";
-import { ASSETS, SUPPORT_EMAIL } from "@/lib/site";
+import { SUPPORT_EMAIL } from "@/lib/site";
 
 // Illustrative preview of the review tools that are still being built. Never real case data.
 const previewVideos = [
@@ -237,7 +238,7 @@ export default function EvidenceWorkspace() {
   function setTriggerState(title: string, state: TriggerState) { setTriggerStates((current) => ({ ...current, [title]: state })); }
 
   return <div className="portal-page">
-    <header className="portal-header"><Link href="/" className="portal-brand"><img src={ASSETS.logo} alt="OpenPinna home" /></Link><nav aria-label="Workspace"><a href="#workspace">Cases</a><a href="#case">Evidence</a><a href="#custody">Custody</a><a href={`mailto:${SUPPORT_EMAIL}`}>Support</a></nav><button className="portal-exit" type="button" onClick={logout}><LogOut size={15} aria-hidden /> Sign out</button></header>
+    <header className="portal-header"><Link href="/" className="portal-brand"><ResponsiveImage name="logo" sizes="150px" alt="OpenPinna home" priority /></Link><nav aria-label="Workspace"><a href="#workspace">Cases</a><a href="#case">Evidence</a><a href="#custody">Custody</a><a href={`mailto:${SUPPORT_EMAIL}`}>Support</a></nav><button className="portal-exit" type="button" onClick={logout}><LogOut size={15} aria-hidden /> Sign out</button></header>
 
     <main className="portal-main shell" id="workspace">
       <div className="portal-intro"><p className="eyebrow">Evidence System · Authorized workspace</p><h1>Context for<br /><em>human judgment.</em></h1><p>Open a case, add its evidence, and follow each item from intake through every authorized access. Files go straight to secure storage and are independently re-checked before anyone can open them. The database decides what you can see; this page only shows it.</p><div className="portal-status" role="status"><span className="status-pulse" /> {status}</div></div>
