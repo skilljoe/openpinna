@@ -1,0 +1,87 @@
+# Checks for every push and pull request:
+#   checks      type checks (app and the Vercel api/ build) and unit tests
+#   database    every migration on a fresh Postgres 16 and on an upgrade path, then the access-model tests
+#   e2e         upload, governance and media flows against Postgres, an S3 server with Object Lock (moto) and real ffmpeg
+#   media-image builds the media worker image and runs its self-test: real English and French transcription
+#               with the bundled whisper.cpp model, OCR of a scanned page, and rotated video and photo redaction
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: npm ci --prefix services/media-worker
+      - run: npm ci --prefix services/integrity-worker
+      - run: pnpm check
+      - run: pnpm test
+
+  database:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Postgres 16 server binaries
+        run: test -x /usr/lib/postgresql/16/bin/initdb || (sudo apt-get update && sudo apt-get install -y postgresql-16)
+      - run: bash supabase/tests/run_local.sh
+
+  e2e:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Postgres 16, ffmpeg, poppler and moto
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg poppler-utils
+          test -x /usr/lib/postgresql/16/bin/initdb || sudo apt-get install -y postgresql-16
+          pipx install "moto[server]==5.2.6"
+      - run: pnpm install --frozen-lockfile
+      - run: npm ci --prefix services/media-worker
+      - run: npm ci --prefix services/integrity-worker
+      - run: bash tests/e2e/run.sh
+
+  media-image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the media worker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: services/media-worker/Dockerfile
+          tags: openpinna-media-worker:ci
+          load: true
+          cache-from: type=gha,scope=media-worker
+          cache-to: type=gha,scope=media-worker,mode=max
+      - name: Record English and French test speech
+        run: |
+          sudo apt-get update && sudo apt-get install -y espeak-ng
+          mkdir speech
+          espeak-ng -v en-us -s 140 -w speech/en.wav "The suspect vehicle is a blue truck heading north."
+          espeak-ng -v fr -s 140 -w speech/fr.wav "Le véhicule suspect est un camion bleu qui se dirige vers le nord."
+          chmod -R a+rX speech
+      - name: Self-test inside the image
+        run: |
+          docker run --rm -v "$PWD/speech:/speech:ro" openpinna-media-worker:ci \
+            node --experimental-strip-types --import ./tests/ts-resolve.mjs services/media-worker/src/selftest.ts /speech
