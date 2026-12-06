@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { disclosureRoutes, dispatch, evidenceRoutes } from "./routes.js";
 
 test("every endpoint the client calls is routed", () => {
-  for (const name of ["upload-start", "upload-parts", "upload-complete", "upload-cancel", "verify", "access", "hold-place", "hold-release", "hold-sync", "dispose", "manifest"]) {
+  for (const name of ["upload-start", "upload-parts", "upload-complete", "upload-cancel", "verify", "access", "hold-place", "hold-release", "hold-sync", "dispose", "manifest", "viewer", "derivative"]) {
     assert.ok(evidenceRoutes[name]?.POST, `POST /api/evidence/${name}`);
   }
   assert.ok(evidenceRoutes["signing-key"]?.GET);

@@ -5,7 +5,7 @@ import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { Link } from 'wouter';
 import { CheckCircle2, FileCheck2, KeyRound, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { verifyManifest, type Manifest, type ManifestReport } from '../../../shared/custody.ts';
+import { MANIFEST_FORMATS, verifyManifest, type Manifest, type ManifestReport } from '../../../shared/custody.ts';
 import { sha256OfFile } from '@/lib/evidenceUpload';
 
 type Published = { alg: string; key_id: string; public_key: string } | null;
@@ -32,7 +32,7 @@ export default function VerifyManifest() {
     if (!file) { setManifest(null); setManifestName(''); return; }
     try {
       const parsed = JSON.parse(await file.text());
-      if (parsed?.format !== 'openpinna-manifest/1') throw new Error('This file is not an OpenPinna manifest.');
+      if (!MANIFEST_FORMATS.includes(parsed?.format)) throw new Error('This file is not an OpenPinna manifest.');
       setManifest(parsed); setManifestName(file.name);
     } catch (e) { setManifest(null); setManifestName(''); setMessage(e instanceof Error && e.message.startsWith('This file') ? e.message : 'That file is not valid JSON.'); }
   }
@@ -47,9 +47,12 @@ export default function VerifyManifest() {
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
         const sha = await sha256OfFile(f, (done, total) => setRows((r) => r.map((row, j) => (j === i ? { ...row, progress: total ? done / total : 1 } : row))));
-        // Match by original filename first, then by fingerprint (a renamed copy still counts).
-        const byName = manifest.items.find((it) => it.original_filename === f.name && !hashes[it.evidence_id]);
-        const byHash = manifest.items.find((it) => it.verified_sha256 === sha && !hashes[it.evidence_id]);
+        // Match by the name the recipient received first (a redacted copy has its own name), then by
+        // fingerprint (a renamed copy still counts).
+        const nameOf = (it: Manifest['items'][number]) => (it.disclosed_file?.kind === 'redacted' ? it.disclosed_file.filename : it.original_filename);
+        const shaOf = (it: Manifest['items'][number]) => (it.disclosed_file?.kind === 'redacted' ? it.disclosed_file.sha256 : it.verified_sha256);
+        const byName = manifest.items.find((it) => nameOf(it) === f.name && !hashes[it.evidence_id]);
+        const byHash = manifest.items.find((it) => shaOf(it) === sha && !hashes[it.evidence_id]);
         const target = byName ?? byHash;
         if (target) hashes[target.evidence_id] = sha;
         next[i] = { ...next[i], sha256: sha, progress: 1, matched: target?.title, error: target ? undefined : 'Not listed in this manifest' };
@@ -88,7 +91,7 @@ export default function VerifyManifest() {
         {keyNote && <p className="disclose-help"><KeyRound size={14} aria-hidden /> {keyNote}</p>}
         {report.problems.map((p) => <p key={p} className="gov-note">{p}</p>)}
         <ul className="gov-list">{report.items.map((it) => <li key={it.evidence_id} className={it.problems.length ? 'verify-bad' : ''}>
-          <div><b>{it.title}</b>{it.filename ? ` · ${it.filename}` : ''}</div>
+          <div><b>{it.title}</b>{it.filename ? ` · ${it.filename}` : ''}{it.disclosed === 'redacted' ? ' · redacted copy' : ''}</div>
           <small>{it.events} custody event{it.events === 1 ? '' : 's'} · chain {it.chain_intact ? 'intact' : 'BROKEN'} · file {it.file === 'match' ? 'matches' : it.file === 'differs' ? 'DIFFERS' : 'not checked'}{it.expected_sha256 ? ` · expected SHA-256 ${it.expected_sha256}` : ''}</small>
           {it.problems.map((p) => <small key={p} className="gov-error">{p}</small>)}
         </li>)}</ul>
