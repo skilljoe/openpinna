@@ -15,7 +15,7 @@ FAILED=0
 
 check() { # name, output
   echo "== $1"; echo "$2" | grep -v '^$'
-  if echo "$2" | grep -qE '(^|[|])f([|]|$)|FAIL' || ! echo "$2" | grep -q 'ALL CHECKS COMPLETED'; then echo "== $1: FAILED"; FAILED=1; else echo "== $1: passed"; fi
+  if echo "$2" | grep -qE '(^|[|])f([|]|$)|^NULL$|FAIL' || ! echo "$2" | grep -q 'ALL CHECKS COMPLETED'; then echo "== $1: FAILED"; FAILED=1; else echo "== $1: passed"; fi
 }
 
 # 1. Fresh install
