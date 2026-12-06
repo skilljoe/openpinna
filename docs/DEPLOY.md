@@ -11,7 +11,7 @@ This is the full plan for applying the December 2026 site audit. Nothing in it r
 | Security headers, redirects (www.openpinna.ca → openpinna.ca), robots, sitemap, real 404 page | `vercel.json`, `client/public/` | Written |
 | Balanced site copy | [Site copy v2 doc](https://claude.ai/artifact/NNx5ft9YmoHft9WQqft5dT) | Draft for review |
 | 8 insight cards, 6 Journal articles | `content/insights.json`, `content/journal/` | Written, every fact sourced |
-| Privacy, Terms, Security pages | `content/legal/` | Written; Privacy and Terms need legal review |
+| Privacy, Terms, Security pages | `content/legal/` | Final: legal review approved Dec 5, 2026 |
 | Per-page titles, descriptions, Organization JSON-LD | `content/seo.json` | Written |
 | Atlas sourcing ledger and rules | `data/atlas-sources.csv`, `data/METHODOLOGY.md` | Official records, reported figures and labelled OpenPinna estimates; checked by `atlas.test.ts` |
 
@@ -47,7 +47,7 @@ The Evidence System's cases, file storage, integrity check and environment varia
 5. **Atlas data.** Done: `client/src/data/atlas.json`, checked against the ledger by `client/src/lib/atlas.test.ts`.
 6. **Calculator units.** Done.
 7. **Journal.** Done: `/journal` and six essays.
-8. **Legal pages.** Done: `/privacy`, `/terms`, `/security`. Privacy and Terms show a draft note until legal review is complete; remove `status: draft...` from their front matter to take it off.
+8. **Legal pages.** Done: `/privacy`, `/terms`, `/security`. Legal review approved Privacy and Terms on Dec 5, 2026, so they no longer show the draft note. A page shows it again if its front matter gets `status: draft...` or `draft: true`.
 9. **Shared layout.** Done on public pages: shared header and footer, skip link, Escape closes the menu. The Evidence System keeps its own focused header.
 10. **Film.** Done: plays in a dialog.
 11. **Meta.** Done: per-route title, description, canonical and share tags in each route's own HTML, Organization JSON-LD, generated sitemap, favicon and touch icon from the OpenPinna mark, and the 1200x630 share card at `/og/openpinna-1200x630.jpg`.

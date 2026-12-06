@@ -1,12 +1,12 @@
 ---
 title: Terms of Use
 description: The terms that apply when you use openpinna.ca and the OpenPinna Evidence System.
-status: draft for legal review before publishing
+updated: 2026-12-05
 ---
 
 # Terms of Use
 
-Last updated: [publish date]
+Last updated: December 5, 2026
 
 By using openpinna.ca you agree to these terms.
 
