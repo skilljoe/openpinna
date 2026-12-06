@@ -1,12 +1,12 @@
 ---
 title: Privacy Policy
 description: How OpenPinna collects, uses, protects and deletes personal information.
-status: draft for legal review before publishing
+updated: 2026-12-05
 ---
 
 # Privacy Policy
 
-Last updated: [publish date]
+Last updated: December 5, 2026
 
 OpenPinna ("we") builds guidance tools for public safety professionals. This policy explains what personal information we collect through openpinna.ca and the OpenPinna Evidence System, why we collect it, and the choices you have. We follow Canada's Personal Information Protection and Electronic Documents Act (PIPEDA) and its ten fair information principles.
 
