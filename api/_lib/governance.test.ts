@@ -39,6 +39,8 @@ function service(overrides: Partial<Service> = {}) {
     async recordHold(...a) { calls.push(["recordHold", ...a]); },
     async disposalTarget() { return { evidence_id: EV, storage_bucket: "evidence", storage_key: "org/x/original", storage_version_id: "v1", blocker: null }; },
     async recordDisposal(...a) { calls.push(["recordDisposal", ...a]); return a[1] ? "approved" : "disposed"; },
+    async disposalDerivatives() { return []; },
+    async recordDerivativesDeleted(...a) { calls.push(["recordDerivativesDeleted", ...a]); return (a[1] as string[]).length; },
     ...overrides,
   };
   return { svc, calls };
@@ -49,10 +51,11 @@ const rpcOf = (results: Record<string, unknown>) => {
   return { calls, rpc: async (fn: string, args: Record<string, unknown>) => { calls.push([fn, args]); const r = results[fn]; if (r instanceof Error) throw r; return r; } };
 };
 
-async function chain(evidenceId: string, steps: { action: string; file_sha256?: string | null; note?: string | null }[]): Promise<ManifestEvent[]> {
+async function chain(evidenceId: string, steps: { action: string; file_sha256?: string | null; note?: string | null; actor_label?: string }[]): Promise<ManifestEvent[]> {
   const out: ManifestEvent[] = [];
   for (const [i, s] of steps.entries()) {
-    const e = { chain_index: i, hash_version: 2, action: s.action, actor_id: i === 1 ? null : "11111111-1111-1111-1111-111111111111", actor_label: i === 1 ? "system:integrity-worker" : null,
+    const label = s.actor_label ?? (i === 1 ? "system:integrity-worker" : null);
+    const e = { chain_index: i, hash_version: 2, action: s.action, actor_id: label ? null : "11111111-1111-1111-1111-111111111111", actor_label: label,
       note: s.note ?? null, file_sha256: s.file_sha256 ?? null, prev_hash: i ? out[i - 1].hash_signature : null, hash_signature: "", created_at: `2026-12-0${i + 1}T10:00:00.000000Z` };
     e.hash_signature = await sha256Hex(hashInput({ ...e, evidence_id: evidenceId }));
     out.push(e);
@@ -106,6 +109,33 @@ test("a signed manifest verifies offline, and any change to it is caught", async
   assert.equal(r4.ok, false);
 });
 
+test("a disclosed redacted copy verifies against its own SHA-256, its custody record and its specification", async () => {
+  const sha = "a".repeat(64), copy = "c".repeat(64);
+  const D = "d1111111-1111-1111-1111-111111111111", R = "f1111111-1111-1111-1111-111111111111";
+  const spec = { version: 1, audio: [{ start: 1, end: 2.5, mode: "tone" }] };
+  const specSha = await sha256Hex(canonicalJson(spec));
+  const note = `Redacted copy ${D} rendered from redaction ${R} (spec sha256 ${specSha}): sha256 ${copy}, 900 bytes, video/mp4. The original is unchanged.`;
+  const build = async (overrides: { note?: string; label?: string; spec?: unknown; source?: string } = {}): Promise<Manifest> => {
+    const base = await sampleManifest();
+    base.format = "openpinna-manifest/2";
+    base.items[0].custody = await chain(EV, [{ action: "INGEST_STARTED", file_sha256: sha }, { action: "HASH_VERIFIED", file_sha256: sha },
+      { action: "REDACTION_CREATED", file_sha256: sha, note: overrides.note ?? note, actor_label: overrides.label ?? "system:media-worker" }]);
+    base.items[0].disclosed_file = { kind: "redacted", derivative_id: D, redaction_id: R, sha256: copy, size_bytes: 900, mime_type: "video/mp4",
+      filename: "clip-redacted.mp4", source_sha256: overrides.source ?? sha, spec: overrides.spec ?? spec, spec_sha256: specSha, rendered_at: null };
+    return base;
+  };
+  const good = await verifyManifest(await build(), { [EV]: copy });
+  assert.ok(good.ok, JSON.stringify(good));
+  assert.equal(good.items[0].disclosed, "redacted");
+  assert.equal(good.items[0].expected_sha256, copy);
+  assert.equal(good.items[0].filename, "clip-redacted.mp4");
+  assert.equal((await verifyManifest(await build(), { [EV]: sha })).items[0].file, "differs", "the original is not what was disclosed");
+  assert.match((await verifyManifest(await build({ spec: { version: 1, audio: [] } }))).items[0].problems.join(), /specification/);
+  assert.match((await verifyManifest(await build({ note: note.replace(copy, "e".repeat(64)) }))).items[0].problems.join(), /not recorded/);
+  assert.match((await verifyManifest(await build({ label: "system:storage-service" }))).items[0].problems.join(), /media worker/);
+  assert.match((await verifyManifest(await build({ source: "b".repeat(64) }))).items[0].problems.join(), /verified original/);
+});
+
 test("an unsigned manifest still checks its chains and says it is unsigned", async () => {
   const unsigned = signManifest(await sampleManifest(), null);
   assert.equal(unsigned.signature, null);
@@ -146,7 +176,7 @@ test("disposal deletes every version, confirms the object is gone, then records 
   const db = rpcOf({ authorize_disposal: null });
   const svc = service(), st = storage();
   const out = await carryOutDisposal({ env, storage: st.s, rpc: db.rpc, service: svc.svc, signer: null }, { requestId: REQ });
-  assert.deepEqual(out, { requestId: REQ, status: "disposed", versionsDeleted: 2 });
+  assert.deepEqual(out, { requestId: REQ, status: "disposed", versionsDeleted: 2, derivedFilesDeleted: 0 });
   assert.deepEqual(svc.calls.at(-1), ["recordDisposal", REQ, null]);
 
   const stubborn = storage({ async exists() { return true; } });
@@ -164,6 +194,27 @@ test("disposal deletes every version, confirms the object is gone, then records 
   const st4 = storage();
   await assert.rejects(carryOutDisposal({ env, storage: st4.s, rpc: refused.rpc, service: svc.svc, signer: null }, { requestId: REQ }), (e: ApiError) => e.status === 403);
   assert.equal(st4.calls.length, 0);
+});
+
+test("disposal deletes derived files first, records each one storage confirmed, and stops before the original if one fails", async () => {
+  const db = rpcOf({ authorize_disposal: null });
+  const D1 = "d1111111-1111-1111-1111-111111111111", D2 = "d2222222-2222-2222-2222-222222222222";
+  const derived = [{ derivative_id: D1, storage_bucket: "evidence", storage_key: `derived/o/e/${D1}.mp4` }, { derivative_id: D2, storage_bucket: "evidence", storage_key: `derived/o/e/${D2}.jpg` }];
+  const svc = service({ async disposalDerivatives() { return derived; } });
+  const st = storage();
+  const out = await carryOutDisposal({ env, storage: st.s, rpc: db.rpc, service: svc.svc, signer: null }, { requestId: REQ });
+  assert.equal(out.derivedFilesDeleted, 2);
+  const deletes = st.calls.filter((c) => c[0] === "deleteAllVersions").map((c) => c[2]);
+  assert.deepEqual(deletes, [`derived/o/e/${D1}.mp4`, `derived/o/e/${D2}.jpg`, "org/x/original"], "derived files before the original");
+  assert.deepEqual(svc.calls.find((c) => c[0] === "recordDerivativesDeleted"), ["recordDerivativesDeleted", REQ, [D1, D2]]);
+
+  let n = 0;
+  const flaky = storage({ async deleteAllVersions(_b: string, key: string) { if (++n === 2) throw new Error(`AccessDenied on ${key}`); return 1; } });
+  const svc2 = service({ async disposalDerivatives() { return derived; } });
+  await assert.rejects(carryOutDisposal({ env, storage: flaky.s, rpc: db.rpc, service: svc2.svc, signer: null }, { requestId: REQ }), /nothing was disposed/);
+  assert.deepEqual(svc2.calls.find((c) => c[0] === "recordDerivativesDeleted"), ["recordDerivativesDeleted", REQ, [D1]], "the one deleted file is recorded");
+  assert.match(String(svc2.calls.at(-1)?.[2]), /AccessDenied/);
+  assert.equal(n, 2, "the original was not touched");
 });
 
 test("manifests are exported through the database and signed", async () => {

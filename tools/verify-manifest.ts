@@ -42,7 +42,7 @@ async function main(argv: string[]): Promise<number> {
   const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as Manifest;
   const byName = new Map<string, string[]>();
   for (const item of manifest.items ?? []) {
-    const name = item.original_filename ?? "";
+    const name = (item.disclosed_file?.kind === "redacted" ? item.disclosed_file.filename : item.original_filename) ?? "";
     byName.set(name, [...(byName.get(name) ?? []), item.evidence_id]);
   }
   const fileHashes: Record<string, string> = {};
@@ -66,7 +66,7 @@ async function main(argv: string[]): Promise<number> {
   for (const p of report.problems) line(false, p);
   for (const item of report.items) {
     line(item.chain_intact && item.problems.length === 0 && item.file !== "differs",
-      `${item.title} (${item.filename ?? item.evidence_id}): ${item.events} custody events, chain ${item.chain_intact ? "intact" : "BROKEN"}, file ${item.file}`);
+      `${item.title} (${item.filename ?? item.evidence_id}${item.disclosed === "redacted" ? ", redacted copy" : ""}): ${item.events} custody events, chain ${item.chain_intact ? "intact" : "BROKEN"}, file ${item.file}`);
     for (const p of item.problems) console.log(`        ${p}`);
   }
   for (const f of unmatched) console.log(`NOTE  ${f} is not named in this manifest and was not checked.`);

@@ -70,8 +70,12 @@ export async function verifyEntries(entries: HashableEntry[]): Promise<LinkCheck
 }
 
 // Verification manifests ----------------------------------------------------------------------
-// A manifest (format openpinna-manifest/1) lists items with their verified SHA-256 and complete
-// custody chain. The API signs it with Ed25519 over canonicalJson(manifest without "signature").
+// A manifest lists items with their verified SHA-256 and complete custody chain. The API signs it
+// with Ed25519 over canonicalJson(manifest without "signature").
+//   openpinna-manifest/1: phase 2.
+//   openpinna-manifest/2: each item also lists its rendered redacted copies; in a disclosure manifest
+//   each item says which file the recipient received (disclosed_file): the original, or a redacted
+//   copy with the specification it was rendered from.
 
 export type ManifestEvent = {
   chain_index: number;
@@ -101,10 +105,21 @@ export type ManifestItem = {
   verified_sha256: string | null;
   verified_at: string | null;
   custody: ManifestEvent[];
+  redacted_copies?: RedactedCopy[];
+  disclosed_file?: DisclosedFile | null;
 };
+export type RedactedCopy = {
+  derivative_id: string; redaction_id: string; title: string; sha256: string; size_bytes: number; mime_type: string;
+  spec_sha256: string | null; rendered_at: string | null; disposed: boolean;
+};
+export type DisclosedFile =
+  | { kind: "original"; sha256: string | null }
+  | { kind: "redacted"; derivative_id: string; redaction_id: string; sha256: string; size_bytes: number; mime_type: string; filename: string;
+      source_sha256: string; spec: unknown; spec_sha256: string | null; rendered_at: string | null };
+export const MANIFEST_FORMATS = ["openpinna-manifest/1", "openpinna-manifest/2"] as const;
 export type ManifestSignature = { alg: "Ed25519"; key_id: string; public_key: string; value: string };
 export type Manifest = {
-  format: "openpinna-manifest/1";
+  format: (typeof MANIFEST_FORMATS)[number];
   generated_at: string;
   organization: string | null;
   case: { id: string; case_number: string; title: string } | null;
@@ -164,6 +179,8 @@ export type ItemReport = {
   title: string;
   filename: string | null;
   expected_sha256: string | null;
+  // "redacted" when the recipient received a redacted copy; expected_sha256 is then the copy's.
+  disclosed: "original" | "redacted";
   events: number;
   chain_intact: boolean;
   file: "match" | "differs" | "not checked";
@@ -183,7 +200,7 @@ export type ManifestReport = {
 // id from another source should compare it with report.key_id.
 export async function verifyManifest(manifest: Manifest, fileHashes: Record<string, string> = {}): Promise<ManifestReport> {
   const problems: string[] = [];
-  if (manifest?.format !== "openpinna-manifest/1") problems.push("This is not an OpenPinna manifest (format openpinna-manifest/1).");
+  if (!MANIFEST_FORMATS.includes(manifest?.format)) problems.push("This is not an OpenPinna manifest (format openpinna-manifest/1 or /2).");
   let signature: ManifestReport["signature"] = "unsigned";
   let keyId: string | null = null;
   if (manifest?.signature) {
@@ -217,14 +234,36 @@ export async function verifyManifest(manifest: Manifest, fileHashes: Record<stri
     } else if (item.status === "mismatch") {
       itemProblems.push("The stored file did not match what the uploading device sent (recorded as HASH_MISMATCH).");
     }
+    // A redacted copy must be accounted for in the original's own chain: a REDACTION_CREATED event,
+    // written by the media worker from the verified original, naming this copy, its SHA-256 and the
+    // SHA-256 of the specification, which must also match the specification in the manifest.
+    let disclosedSha = expected;
+    let filename = item.original_filename;
+    const d = item.disclosed_file;
+    if (d && d.kind === "redacted") {
+      disclosedSha = d.sha256;
+      filename = d.filename ?? filename;
+      const note = `Redacted copy ${d.derivative_id} rendered from redaction ${d.redaction_id} (spec sha256 ${d.spec_sha256}): sha256 ${d.sha256}, `;
+      const event = entries.find((e) => e.action === "REDACTION_CREATED" && (e.note ?? "").startsWith(note));
+      if (!event) itemProblems.push("The redacted copy is not recorded in the item's chain of custody.");
+      else {
+        if (event.actor_label !== "system:media-worker") itemProblems.push("The redacted copy was not recorded by the OpenPinna media worker.");
+        if (!expected || event.file_sha256 !== expected || d.source_sha256 !== expected) itemProblems.push("The redacted copy was not made from the verified original.");
+      }
+      let specHash: string | null = null;
+      try { specHash = await sha256Hex(canonicalJson(d.spec)); } catch { specHash = null; }
+      if (!d.spec_sha256 || specHash !== d.spec_sha256) itemProblems.push("The redaction specification in the manifest does not match its recorded SHA-256.");
+    } else if (d && d.kind === "original" && d.sha256 !== expected) {
+      itemProblems.push("The disclosed file's SHA-256 differs from the verified original's.");
+    }
     let file: ItemReport["file"] = "not checked";
     const supplied = fileHashes[item.evidence_id];
     if (supplied) {
-      file = expected && supplied.toLowerCase() === expected ? "match" : "differs";
-      if (file === "differs") itemProblems.push(`The file supplied has SHA-256 ${supplied}, not ${expected ?? "a verified value"}.`);
+      file = disclosedSha && supplied.toLowerCase() === disclosedSha ? "match" : "differs";
+      if (file === "differs") itemProblems.push(`The file supplied has SHA-256 ${supplied}, not ${disclosedSha ?? "a verified value"}.`);
     }
     items.push({
-      evidence_id: item.evidence_id, title: item.title, filename: item.original_filename, expected_sha256: expected,
+      evidence_id: item.evidence_id, title: item.title, filename, expected_sha256: disclosedSha, disclosed: d?.kind === "redacted" ? "redacted" : "original",
       events: entries.length, chain_intact: checks.every((c) => c.linked && c.hashMatches), file, problems: itemProblems,
     });
   }

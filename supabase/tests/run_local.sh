@@ -8,14 +8,14 @@ cd "$(dirname "$0")/../.."
 BIN=${PG_BIN:-/usr/lib/postgresql/16/bin}
 D=$(mktemp -d /var/tmp/openpinna-pg.XXXX); chmod 777 "$D"
 RUN() { if [ "$(id -u)" = 0 ]; then su postgres -c "$*"; else bash -c "$*"; fi; }
-RUN "$BIN/initdb -D $D/data -A trust >/dev/null && $BIN/pg_ctl -D $D/data -o '-k $D -p 5499 -c listen_addresses=' -l $D/log -w start >/dev/null"
+RUN "$BIN/initdb -D $D/data -A trust -U postgres >/dev/null && $BIN/pg_ctl -D $D/data -o '-k $D -p 5499 -c listen_addresses=' -l $D/log -w start >/dev/null"
 trap 'RUN "$BIN/pg_ctl -D $D/data stop -m fast >/dev/null"; rm -rf "$D"' EXIT
 PSQL="psql -h $D -p 5499 -U postgres -v ON_ERROR_STOP=1 -q -t -A"
 FAILED=0
 
 check() { # name, output
   echo "== $1"; echo "$2" | grep -v '^$'
-  if echo "$2" | grep -qE '(^|[|])f([|]|$)|FAIL' || ! echo "$2" | grep -q 'ALL CHECKS COMPLETED'; then echo "== $1: FAILED"; FAILED=1; else echo "== $1: passed"; fi
+  if echo "$2" | grep -qE '(^|[|])f([|]|$)|^NULL$|FAIL' || ! echo "$2" | grep -q 'ALL CHECKS COMPLETED'; then echo "== $1: FAILED"; FAILED=1; else echo "== $1: passed"; fi
 }
 
 # 1. Fresh install

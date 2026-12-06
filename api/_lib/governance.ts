@@ -51,6 +51,8 @@ export interface Service {
   recordHold(evidenceId: string, applied: boolean | null, error: string | null): Promise<void>;
   disposalTarget(requestId: string): Promise<{ evidence_id: string; storage_bucket: string | null; storage_key: string | null; storage_version_id: string | null; blocker: string | null }>;
   recordDisposal(requestId: string, error: string | null): Promise<string>;
+  disposalDerivatives(requestId: string): Promise<{ derivative_id: string; storage_bucket: string; storage_key: string }[]>;
+  recordDerivativesDeleted(requestId: string, derivativeIds: string[]): Promise<number>;
 }
 
 // Postgres errors become API errors carrying the database's own message.
@@ -79,6 +81,8 @@ export function serviceFromQuery(query: (sql: string, args: unknown[]) => Promis
     async recordHold(id, applied, error) { await run("select worker.record_storage_hold($1, $2, $3)", [id, applied, error]); },
     async disposalTarget(id) { return first(await run("select * from worker.disposal_target($1)", [id])) as never; },
     async recordDisposal(id, error) { return (await run("select worker.record_disposal($1, $2) as r", [id, error]))[0].r as string; },
+    async disposalDerivatives(id) { return (await run("select * from worker.disposal_derivatives($1)", [id])) as never; },
+    async recordDerivativesDeleted(id, ids) { return (await run("select worker.record_derivatives_deleted($1, $2) as r", [id, ids]))[0].r as number; },
   };
 }
 
@@ -182,10 +186,24 @@ export async function carryOutDisposal(deps: GovernanceDeps, body: Row) {
   const bucket = target.storage_bucket, key = target.storage_key;
   if (bucket !== deps.env.bucket) throw new ApiError(503, "Evidence storage is misconfigured.", `Database bucket ${bucket} differs from EVIDENCE_S3_BUCKET`);
   try {
+    // Derived files first (playback copies, thumbnails, redacted copies), each recorded as soon as the
+    // storage confirms it, then the original.
+    const derived = await service.disposalDerivatives(requestId);
+    const deleted: string[] = [];
+    try {
+      for (const d of derived) {
+        if (d.storage_bucket !== deps.env.bucket) throw new Error(`Derived file ${d.derivative_id} is in bucket ${d.storage_bucket}, not ${deps.env.bucket}`);
+        await deps.storage.deleteAllVersions(d.storage_bucket, d.storage_key);
+        if (await deps.storage.exists(d.storage_bucket, d.storage_key)) throw new Error(`Derived file ${d.derivative_id} is still present after deletion`);
+        deleted.push(d.derivative_id);
+      }
+    } finally {
+      if (deleted.length) await service.recordDerivativesDeleted(requestId, deleted);
+    }
     const removed = await deps.storage.deleteAllVersions(bucket, key);
     if (await deps.storage.exists(bucket, key)) throw new Error("The object is still present after deletion");
     const status = await service.recordDisposal(requestId, null);
-    return { requestId, status, versionsDeleted: removed };
+    return { requestId, status, versionsDeleted: removed, derivedFilesDeleted: deleted.length };
   } catch (error) {
     if (error instanceof ApiError) throw error;
     const e = error as Error;

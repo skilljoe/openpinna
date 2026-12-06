@@ -4,6 +4,7 @@
 // URLs and behaviour are the same as one file per endpoint.
 import { accessFile, awsStorage, cancelUpload, completeUpload, objectStoreFromS3, s3FromEnv, serveEvidence, signParts, startUpload, verifyNow, workerFromEnv } from "./evidence.js";
 import { processJob } from "../../shared/integrity-core.js";
+import { derivativeLink, viewerLinks } from "./review.js";
 import {
   carryOutDisposal, disclosureFile, disclosureManifest, exportManifest, openDisclosure, placeHold, releaseHold, retryHolds, serveRecipient,
   serviceFromEnv, signerFromEnv, type GovernanceDeps, type RecipientDeps, type Service, type Signer,
@@ -65,6 +66,8 @@ export const evidenceRoutes: Record<string, { GET?: Handler; POST?: Handler }> =
   "dispose": { POST: memberRoute(carryOutDisposal) },
   "manifest": { POST: memberRoute(exportManifest) },
   "signing-key": { GET: signingKey },
+  "viewer": { POST: (r) => serveEvidence(r, env, viewerLinks) },          // recorded VIEW, 1-hour playback links
+  "derivative": { POST: (r) => serveEvidence(r, env, derivativeLink) },   // recorded view / download of a redacted copy
 };
 
 export const disclosureRoutes: Record<string, { GET?: Handler; POST?: Handler }> = {
