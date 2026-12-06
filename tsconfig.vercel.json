@@ -1,0 +1,7 @@
+{
+  // Type-checks the API the way Vercel's builder does: it resolves packages without following
+  // pnpm's symlinks. Run by `pnpm check`; see .npmrc for why this needs public hoisting.
+  "extends": "./tsconfig.json",
+  "include": ["api/**/*", "shared/**/*"],
+  "compilerOptions": { "preserveSymlinks": true, "tsBuildInfoFile": "./node_modules/typescript/tsbuildinfo.vercel" }
+}

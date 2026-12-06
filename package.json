@@ -8,7 +8,7 @@
     "build": "vite build && vite build --ssr src/entry-server.tsx && node --experimental-strip-types scripts/prerender.ts && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist",
     "start": "NODE_ENV=production node dist/index.js",
     "preview": "vite preview --host",
-    "check": "tsc --noEmit",
+    "check": "tsc --noEmit && tsc --noEmit -p tsconfig.vercel.json",
     "format": "prettier --write .",
     "test": "node --test --experimental-strip-types --import ./tests/ts-resolve.mjs 'api/**/*.test.ts' 'client/src/**/*.test.ts' 'services/integrity-worker/src/**/*.test.ts'",
     "test:db": "bash supabase/tests/run_local.sh",
