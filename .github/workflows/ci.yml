@@ -2,6 +2,7 @@
 #   checks      type checks (app and the Vercel api/ build) and unit tests
 #   database    every migration on a fresh Postgres 16 and on an upgrade path, then the access-model tests
 #   e2e         upload, governance and media flows against Postgres, an S3 server with Object Lock (moto) and real ffmpeg
+#   ui          the viewers, redaction editor and in-browser suggestions in real Chromium
 #   media-image builds the media worker image and runs its self-test: real English and French transcription
 #               with the bundled whisper.cpp model, OCR of a scanned page, and rotated video and photo redaction
 name: CI
@@ -58,6 +59,20 @@ jobs:
       - run: npm ci --prefix services/media-worker
       - run: npm ci --prefix services/integrity-worker
       - run: bash tests/e2e/run.sh
+
+  ui:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:ui
 
   media-image:
     runs-on: ubuntu-24.04

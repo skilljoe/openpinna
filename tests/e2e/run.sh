@@ -10,7 +10,7 @@ MOTO=${MOTO_SERVER:-moto_server}
 PORT=${E2E_S3_PORT:-5098}
 D=$(mktemp -d /var/tmp/openpinna-e2e.XXXX); chmod 777 "$D"
 RUN() { if [ "$(id -u)" = 0 ]; then su postgres -c "$*"; else bash -c "$*"; fi; }
-RUN "$BIN/initdb -D $D/data -A trust >/dev/null && $BIN/pg_ctl -D $D/data -o '-k $D -p 5498 -c listen_addresses=' -l $D/log -w start >/dev/null"
+RUN "$BIN/initdb -D $D/data -A trust -U postgres >/dev/null && $BIN/pg_ctl -D $D/data -o '-k $D -p 5498 -c listen_addresses=' -l $D/log -w start >/dev/null"
 "$MOTO" -p "$PORT" >"$D/moto.log" 2>&1 & MOTO_PID=$!
 trap 'kill $MOTO_PID 2>/dev/null || true; RUN "$BIN/pg_ctl -D $D/data stop -m fast >/dev/null"; rm -rf "$D"' EXIT
 PSQL="psql -h $D -p 5498 -U postgres -d postgres -v ON_ERROR_STOP=1 -q"

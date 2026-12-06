@@ -226,7 +226,7 @@ export { verifyEntries as verifyChain, type LinkCheck } from "./custodyHash";
 // Reads go through row-level security; changes go through database functions (directly, or via
 // the API when storage must change too). Nothing here decides who may do what.
 
-async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+export async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase().rpc(fn, args);
   if (error) throw new Error(error.message ? error.message[0].toUpperCase() + error.message.slice(1) : "The evidence service refused the request.");
   return data as T;
@@ -247,7 +247,7 @@ export type RetentionPolicy = { id: string; org_id: string; name: string; offenc
 export type RetentionStatus = { evidence_id: string; retain_until: string | null; on_hold: boolean; disposal_blocker: string | null };
 export type LegalHold = { id: string; org_id: string; case_id: string | null; evidence_id: string | null; reason: string; authority: string | null; placed_by: string; placed_at: string; released_by: string | null; released_at: string | null; release_reason: string | null };
 export type HoldSync = { applied: number; pending: number; errors: string[] } | null;
-export type DisclosurePackage = { id: string; case_id: string; title: string; recipient_name: string; recipient_org: string | null; recipient_email: string | null; purpose: string; expires_at: string; created_by: string; created_at: string; revoked_at: string | null; revoke_reason: string | null; disclosure_items: { evidence_id: string }[] };
+export type DisclosurePackage = { id: string; case_id: string; title: string; recipient_name: string; recipient_org: string | null; recipient_email: string | null; purpose: string; expires_at: string; created_by: string; created_at: string; revoked_at: string | null; revoke_reason: string | null; disclosure_items: { evidence_id: string; derivative_id: string | null }[] };
 export type DisclosureAccess = { id: number; package_id: string; evidence_id: string | null; action: string; ip: string | null; user_agent: string | null; created_at: string };
 export type DispositionRequest = { id: string; evidence_id: string; reason: string; status: string; requested_by: string; requested_at: string; decided_at: string | null; disposed_at: string | null; last_error: string | null; disposition_approvals: { approver: string; approve: boolean; note: string | null; created_at: string }[] };
 
@@ -279,7 +279,7 @@ export const retryStorageHolds = () => evidenceApi<{ storage: HoldSync }>("hold-
 
 export async function listDisclosures(caseId: string): Promise<DisclosurePackage[]> {
   const { data, error } = await supabase().from("disclosure_packages")
-    .select("id, case_id, title, recipient_name, recipient_org, recipient_email, purpose, expires_at, created_by, created_at, revoked_at, revoke_reason, disclosure_items(evidence_id)")
+    .select("id, case_id, title, recipient_name, recipient_org, recipient_email, purpose, expires_at, created_by, created_at, revoked_at, revoke_reason, disclosure_items(evidence_id, derivative_id)")
     .eq("case_id", caseId).order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   return (data ?? []) as DisclosurePackage[];
@@ -291,10 +291,13 @@ export async function disclosureAccess(packageIds: string[]): Promise<Disclosure
   if (error) throw new Error(error.message);
   return (data ?? []) as DisclosureAccess[];
 }
-export async function createDisclosure(input: { caseId: string; title: string; recipientName: string; recipientOrg?: string; recipientEmail?: string; purpose: string; expiresAt: Date; evidenceIds: string[] }) {
+// redactionIds: rendered redactions whose copies the recipient gets instead of the originals
+// (at most one per item; the database checks each belongs to a disclosed item and is rendered).
+export async function createDisclosure(input: { caseId: string; title: string; recipientName: string; recipientOrg?: string; recipientEmail?: string; purpose: string; expiresAt: Date; evidenceIds: string[]; redactionIds?: string[] }) {
   const rows = await rpc<{ package_id: string; token: string }[]>("create_disclosure_package", {
     p_case: input.caseId, p_title: input.title, p_recipient_name: input.recipientName, p_recipient_org: input.recipientOrg || null,
     p_recipient_email: input.recipientEmail || null, p_purpose: input.purpose, p_expires_at: input.expiresAt.toISOString(), p_evidence: input.evidenceIds,
+    p_redactions: input.redactionIds ?? [],
   });
   const row = rows[0];
   // The token goes after "#", so it never reaches a server log or a Referer header.

@@ -52,10 +52,45 @@ function markdownDocs(): Plugin {
   };
 }
 
+// Files the review tools load at run time, served from this site rather than a CDN: the MediaPipe
+// vision runtime (face and object suggestions in the redaction editor) and pdf.js's fonts, character
+// maps and image decoders (the PDF viewer). Served from node_modules in development and copied into
+// the build under /vendor.
+const VENDOR: { from: string; to: string }[] = [
+  { from: "node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.js", to: "vendor/mediapipe/vision_wasm_internal.js" },
+  { from: "node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm", to: "vendor/mediapipe/vision_wasm_internal.wasm" },
+  { from: "node_modules/pdfjs-dist/cmaps", to: "vendor/pdfjs/cmaps" },
+  { from: "node_modules/pdfjs-dist/standard_fonts", to: "vendor/pdfjs/standard_fonts" },
+  { from: "node_modules/pdfjs-dist/wasm", to: "vendor/pdfjs/wasm" },
+];
+function vendorFiles(): Plugin {
+  const files = () => VENDOR.flatMap(({ from, to }) => {
+    const abs = path.resolve(ROOT, from);
+    if (!fs.statSync(abs).isDirectory()) return [{ abs, to }];
+    return fs.readdirSync(abs).filter((f) => fs.statSync(path.join(abs, f)).isFile()).map((f) => ({ abs: path.join(abs, f), to: `${to}/${f}` }));
+  });
+  const TYPES: Record<string, string> = { ".js": "text/javascript", ".wasm": "application/wasm" };
+  return {
+    name: "openpinna-vendor-files",
+    configureServer(server) {
+      const map = new Map(files().map((f) => [`/${f.to}`, f.abs]));
+      server.middlewares.use((req, res, next) => {
+        const file = map.get((req.url ?? "").split("?")[0]);
+        if (!file) return next();
+        res.setHeader("content-type", TYPES[path.extname(file)] ?? "application/octet-stream");
+        fs.createReadStream(file).pipe(res);
+      });
+    },
+    generateBundle() {
+      for (const f of files()) this.emitFile({ type: "asset", fileName: f.to, source: fs.readFileSync(f.abs) });
+    },
+  };
+}
+
 export default defineConfig(({ mode, isSsrBuild }) => {
   const env = loadEnv(mode, ROOT, "VITE_");
   return {
-    plugins: [markdownDocs(), react(), tailwindcss(), deployValues(env)],
+    plugins: [markdownDocs(), react(), tailwindcss(), deployValues(env), ...(isSsrBuild ? [] : [vendorFiles()])],
     resolve: {
       alias: {
         "@": path.resolve(ROOT, "client", "src"),

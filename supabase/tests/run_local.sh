@@ -8,7 +8,7 @@ cd "$(dirname "$0")/../.."
 BIN=${PG_BIN:-/usr/lib/postgresql/16/bin}
 D=$(mktemp -d /var/tmp/openpinna-pg.XXXX); chmod 777 "$D"
 RUN() { if [ "$(id -u)" = 0 ]; then su postgres -c "$*"; else bash -c "$*"; fi; }
-RUN "$BIN/initdb -D $D/data -A trust >/dev/null && $BIN/pg_ctl -D $D/data -o '-k $D -p 5499 -c listen_addresses=' -l $D/log -w start >/dev/null"
+RUN "$BIN/initdb -D $D/data -A trust -U postgres >/dev/null && $BIN/pg_ctl -D $D/data -o '-k $D -p 5499 -c listen_addresses=' -l $D/log -w start >/dev/null"
 trap 'RUN "$BIN/pg_ctl -D $D/data stop -m fast >/dev/null"; rm -rf "$D"' EXIT
 PSQL="psql -h $D -p 5499 -U postgres -v ON_ERROR_STOP=1 -q -t -A"
 FAILED=0

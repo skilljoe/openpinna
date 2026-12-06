@@ -10,6 +10,7 @@ import {
   type CaseRecord, type DisclosureAccess, type DisclosurePackage, type DispositionRequest, type EvidenceItem, type HoldSync, type LegalHold,
   type RetentionPolicy, type RetentionStatus, type Role,
 } from "@/lib/evidenceApi";
+import { redactionsForItems, type Redaction } from "@/lib/reviewApi";
 
 const fmt = (value: string) => new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 const fmtDate = (value: string) => new Intl.DateTimeFormat("en-CA", { dateStyle: "medium" }).format(new Date(value));
@@ -34,6 +35,7 @@ export function CaseGovernance({ caseRecord, items, role, onChanged }: { caseRec
   const [packages, setPackages] = useState<DisclosurePackage[]>([]);
   const [access, setAccess] = useState<DisclosureAccess[]>([]);
   const [disposals, setDisposals] = useState<DispositionRequest[]>([]);
+  const [copies, setCopies] = useState<Redaction[]>([]);
   const [names, setNames] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -43,7 +45,7 @@ export function CaseGovernance({ caseRecord, items, role, onChanged }: { caseRec
   const [disposalAsk, setDisposalAsk] = useState<{ id: string; reason: string } | null>(null);
   const [decision, setDecision] = useState<{ id: string; approve: boolean; note: string } | null>(null);
   const [cancelling, setCancelling] = useState<{ id: string; reason: string } | null>(null);
-  const [disclosureForm, setDisclosureForm] = useState({ open: false, title: "", recipientName: "", recipientOrg: "", recipientEmail: "", purpose: "", days: "30", items: [] as string[] });
+  const [disclosureForm, setDisclosureForm] = useState({ open: false, title: "", recipientName: "", recipientOrg: "", recipientEmail: "", purpose: "", days: "30", items: [] as string[], copies: {} as Record<string, string> });
   const [newLink, setNewLink] = useState<{ link: string; recipient: string } | null>(null);
   const [revoking, setRevoking] = useState<{ id: string; reason: string } | null>(null);
   const [openLog, setOpenLog] = useState<string | null>(null);
@@ -61,7 +63,8 @@ export function CaseGovernance({ caseRecord, items, role, onChanged }: { caseRec
     const [uid, pol, st, hl, pk, dp] = await Promise.all([
       currentUserId(), listRetentionPolicies(), retentionStatus(caseRecord.id), listHolds(caseRecord.id, itemIds), listDisclosures(caseRecord.id), listDisposals(itemIds),
     ]);
-    const log = await disclosureAccess(pk.map((p) => p.id));
+    const [log, ready] = await Promise.all([disclosureAccess(pk.map((p) => p.id)), redactionsForItems(itemIds).catch(() => [] as Redaction[])]);
+    setCopies(ready);
     setMe(uid); setPolicies(pol.filter((p) => p.org_id === caseRecord.org_id));
     setStatus(Object.fromEntries(st.map((s) => [s.evidence_id, s]))); setHolds(hl); setPackages(pk); setAccess(log); setDisposals(dp);
     const people = [...hl.flatMap((h) => [h.placed_by, h.released_by ?? ""]), ...pk.map((p) => p.created_by), ...dp.flatMap((d) => [d.requested_by, ...d.disposition_approvals.map((a) => a.approver)])];
@@ -142,15 +145,16 @@ export function CaseGovernance({ caseRecord, items, role, onChanged }: { caseRec
     </div>}
 
     <div className="gov-card">
-      <div className="gov-card-top"><Send size={18} aria-hidden /><div><span className="panel-kicker">Disclosure</span><strong>Share originals with a named recipient</strong><small>The recipient gets a private link to exact copies of the originals, a signed manifest to check them against, and nothing else. Every open and download is logged and written to each item's history. Links expire within 90 days and can be revoked.</small></div></div>
+      <div className="gov-card-top"><Send size={18} aria-hidden /><div><span className="panel-kicker">Disclosure</span><strong>Share evidence with a named recipient</strong><small>The recipient gets a private link to exact copies of the originals, or to redacted copies you choose, a signed manifest to check them against, and nothing else. A redacted copy is listed in the manifest with the original's fingerprint and exactly what was removed. Every open and download is logged and written to each item's history. Links expire within 90 days and can be revoked.</small></div></div>
       {newLink && <div className="gov-link" role="status"><strong>Link for {newLink.recipient}. Copy it now: it is shown only once.</strong><code>{newLink.link}</code><div className="gov-actions"><button type="button" className="custody-clear" onClick={() => navigator.clipboard.writeText(newLink.link).then(() => setMessage("Link copied."), () => setMessage("Copy the link manually."))}><Copy size={13} aria-hidden /> Copy link</button><button type="button" className="link-button" onClick={() => setNewLink(null)}>Done</button></div><small>Send it through a channel the recipient trusts. Anyone with the link can open the package until it expires or is revoked.</small></div>}
-      {canManage && !disclosureForm.open && <button type="button" className="button button-dark" disabled={!verifiedItems.length} onClick={() => setDisclosureForm({ ...disclosureForm, open: true, items: verifiedItems.map((i) => i.id), title: `Disclosure, case ${caseRecord.case_number}` })}><Link2 size={15} aria-hidden /> New disclosure package</button>}
+      {canManage && !disclosureForm.open && <button type="button" className="button button-dark" disabled={!verifiedItems.length} onClick={() => setDisclosureForm({ ...disclosureForm, open: true, copies: {}, items: verifiedItems.map((i) => i.id), title: `Disclosure, case ${caseRecord.case_number}` })}><Link2 size={15} aria-hidden /> New disclosure package</button>}
       {canManage && !verifiedItems.length && <p className="gov-empty">Only items that passed their integrity check can be disclosed.</p>}
       {disclosureForm.open && <form className="gov-form" onSubmit={(e) => { e.preventDefault(); act(async () => {
-        const out = await createDisclosure({ caseId: caseRecord.id, title: disclosureForm.title, recipientName: disclosureForm.recipientName, recipientOrg: disclosureForm.recipientOrg, recipientEmail: disclosureForm.recipientEmail, purpose: disclosureForm.purpose, expiresAt: new Date(Date.now() + Number(disclosureForm.days) * 86_400_000), evidenceIds: disclosureForm.items });
+        const out = await createDisclosure({ caseId: caseRecord.id, title: disclosureForm.title, recipientName: disclosureForm.recipientName, recipientOrg: disclosureForm.recipientOrg, recipientEmail: disclosureForm.recipientEmail, purpose: disclosureForm.purpose, expiresAt: new Date(Date.now() + Number(disclosureForm.days) * 86_400_000), evidenceIds: disclosureForm.items, redactionIds: disclosureForm.items.map((id) => disclosureForm.copies[id]).filter(Boolean) });
         setNewLink({ link: out.link, recipient: disclosureForm.recipientName }); setDisclosureForm({ ...disclosureForm, open: false, recipientName: "", recipientOrg: "", recipientEmail: "", purpose: "" });
       }, "Could not create the disclosure."); }}>
-        <fieldset><legend>Items</legend>{verifiedItems.map((i) => <label key={i.id} className="checkbox-label"><input type="checkbox" checked={disclosureForm.items.includes(i.id)} onChange={(e) => setDisclosureForm({ ...disclosureForm, items: e.target.checked ? [...disclosureForm.items, i.id] : disclosureForm.items.filter((x) => x !== i.id) })} /> {i.title}</label>)}</fieldset>
+        <fieldset><legend>Items</legend>{verifiedItems.map((i) => { const ready = copies.filter((c) => c.evidence_id === i.id && c.derivative_id); return <div key={i.id} className="gov-item-choice"><label className="checkbox-label"><input type="checkbox" checked={disclosureForm.items.includes(i.id)} onChange={(e) => setDisclosureForm({ ...disclosureForm, items: e.target.checked ? [...disclosureForm.items, i.id] : disclosureForm.items.filter((x) => x !== i.id) })} /> {i.title}</label>
+          {ready.length > 0 && disclosureForm.items.includes(i.id) && <label><span className="sr-only">Version of {i.title} to disclose</span><select value={disclosureForm.copies[i.id] ?? ""} onChange={(e) => setDisclosureForm({ ...disclosureForm, copies: { ...disclosureForm.copies, [i.id]: e.target.value } })}><option value="">The original</option>{ready.map((c) => <option key={c.id} value={c.id}>Redacted copy: {c.title}</option>)}</select></label>}</div>; })}</fieldset>
         <label>Package title<input required maxLength={300} value={disclosureForm.title} onChange={(e) => setDisclosureForm({ ...disclosureForm, title: e.target.value })} /></label>
         <label>Recipient<input required maxLength={200} value={disclosureForm.recipientName} onChange={(e) => setDisclosureForm({ ...disclosureForm, recipientName: e.target.value })} placeholder="Name of the person receiving it" /></label>
         <label>Office <span>(optional)</span><input maxLength={200} value={disclosureForm.recipientOrg} onChange={(e) => setDisclosureForm({ ...disclosureForm, recipientOrg: e.target.value })} placeholder="e.g. Crown Attorney's Office, Toronto" /></label>
@@ -160,7 +164,7 @@ export function CaseGovernance({ caseRecord, items, role, onChanged }: { caseRec
         <div className="ws-form-actions"><button className="button button-dark" type="submit" disabled={busy || !disclosureForm.items.length}>Create link</button><button type="button" className="link-button" onClick={() => setDisclosureForm({ ...disclosureForm, open: false })}>Cancel</button></div>
       </form>}
       {packages.length > 0 && <ul className="gov-list">{packages.map((p) => { const log = access.filter((a) => a.package_id === p.id); const state = p.revoked_at ? "Revoked" : new Date(p.expires_at) <= new Date() ? "Expired" : "Active"; return <li key={p.id} className={state === "Active" ? "" : "is-muted"}>
-        <div><b>{p.recipient_name}</b>{p.recipient_org ? `, ${p.recipient_org}` : ""} · {p.title} · {p.disclosure_items.length} item{p.disclosure_items.length === 1 ? "" : "s"} · <span className={`custody-badge ${state === "Active" ? "" : "is-muted"}`}>{state}</span></div>
+        <div><b>{p.recipient_name}</b>{p.recipient_org ? `, ${p.recipient_org}` : ""} · {p.title} · {p.disclosure_items.length} item{p.disclosure_items.length === 1 ? "" : "s"}{p.disclosure_items.some((d) => d.derivative_id) ? ` (${p.disclosure_items.filter((d) => d.derivative_id).length} redacted)` : ""} · <span className={`custody-badge ${state === "Active" ? "" : "is-muted"}`}>{state}</span></div>
         <small>{p.purpose} · created by {who(p.created_by)} on {fmt(p.created_at)} · {state === "Active" ? `expires ${fmt(p.expires_at)}` : p.revoked_at ? `revoked ${fmt(p.revoked_at)}: ${p.revoke_reason}` : `expired ${fmt(p.expires_at)}`}</small>
         <div className="gov-actions"><button type="button" className="link-button" onClick={() => setOpenLog(openLog === p.id ? null : p.id)}>{log.length} access{log.length === 1 ? "" : "es"} logged</button>
           {canManage && state === "Active" && (revoking?.id === p.id ? <form className="ws-inline-form" onSubmit={(e) => { e.preventDefault(); act(async () => { await revokeDisclosure(p.id, revoking.reason); setRevoking(null); return "Disclosure revoked. The link no longer works."; }, "Could not revoke."); }}><input required minLength={5} maxLength={2000} value={revoking.reason} onChange={(e) => setRevoking({ id: p.id, reason: e.target.value })} placeholder="Why it is revoked" aria-label="Reason for revoking" /><button className="custody-clear" type="submit" disabled={busy}>Revoke</button><button type="button" className="link-button" onClick={() => setRevoking(null)}>Cancel</button></form>
