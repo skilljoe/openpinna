@@ -208,7 +208,8 @@ const between = (ranges: Array<{ start: number; end: number }>) =>
   ranges.map((r) => `between(t,${f6(Math.max(0, r.start - AUDIO_PAD_S))},${f6(r.end + AUDIO_PAD_S)})`).join("+");
 
 // The audio part of a redaction graph for one input audio stream. Every range (mute or tone) silences
-// the original; tone ranges then add a 1 kHz tone so a listener can tell something was removed.
+// the original; tone ranges then add a 1 kHz tone (ffmpeg's sine source, at -18 dBFS) so a listener
+// can tell something was removed.
 export function audioChain(input: string, output: string, ranges: AudioRange[], sampleRate: number, duration: number, tag: string): string[] {
   const merged = mergeRanges(ranges);
   if (!merged.length) return [`[${input}]anull[${output}]`];
@@ -219,7 +220,7 @@ export function audioChain(input: string, output: string, ranges: AudioRange[], 
     lines.push(`[${tag}m]anull[${output}]`);
     return lines;
   }
-  lines.push(`sine=frequency=1000:sample_rate=${sampleRate}:duration=${f6(duration + 1)},volume=0.25,asetnsamples=n=64:p=0,volume=volume=0:enable='not(${between(tones)})'[${tag}t]`);
+  lines.push(`sine=frequency=1000:sample_rate=${sampleRate}:duration=${f6(duration + 1)},asetnsamples=n=64:p=0,volume=volume=0:enable='not(${between(tones)})'[${tag}t]`);
   lines.push(`[${tag}m][${tag}t]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[${output}]`);
   return lines;
 }

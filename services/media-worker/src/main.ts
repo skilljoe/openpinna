@@ -15,11 +15,10 @@
 // and s3:DeleteObject on derived/* (only to remove a file whose recording failed).
 
 import pg from "pg";
-import { S3Client } from "@aws-sdk/client-s3";
 import { basename } from "node:path";
 import { availableParallelism } from "node:os";
 import { runMediaWorker, type Tools } from "./core.ts";
-import { fileSha256, pgMediaDb, s3MediaStore, spawnExec } from "./adapters.ts";
+import { fileSha256, makeS3, pgMediaDb, s3MediaStore, spawnExec } from "./adapters.ts";
 
 const env = process.env;
 const log = (event: string, fields: Record<string, unknown>) => console.log(JSON.stringify({ at: new Date().toISOString(), event, ...fields }));
@@ -59,7 +58,7 @@ const tools: Tools = {
 
 const concurrency = Number(env.WORKER_CONCURRENCY || 1);
 const pool = new pg.Pool({ connectionString: env.DATABASE_URL, max: concurrency + 1, application_name: "openpinna-media-worker" });
-const s3 = new S3Client({
+const s3 = makeS3({
   region: env.EVIDENCE_S3_REGION,
   endpoint: env.EVIDENCE_S3_ENDPOINT || undefined,
   forcePathStyle: env.EVIDENCE_S3_FORCE_PATH_STYLE === "true",

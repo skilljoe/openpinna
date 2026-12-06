@@ -11,7 +11,7 @@ import type { Readable } from "node:stream";
 import type pg from "pg";
 import {
   AbortMultipartUploadCommand, CompleteMultipartUploadCommand, CreateMultipartUploadCommand, DeleteObjectCommand, GetObjectCommand,
-  PutObjectCommand, UploadPartCommand, type S3Client,
+  PutObjectCommand, S3Client, UploadPartCommand, type S3ClientConfig,
 } from "@aws-sdk/client-s3";
 import type { Exec, MediaDb, MediaJob, MediaStore } from "./core.ts";
 
@@ -41,6 +41,9 @@ export const spawnExec: Exec = (cmd, args, opts = {}) => new Promise((resolve, r
 });
 
 const PART = 64 * 1024 * 1024;
+
+// The storage client, built from this package's own copy of the AWS SDK.
+export const makeS3 = (config: S3ClientConfig) => new S3Client(config);
 
 export function s3MediaStore(client: S3Client, opts: { kmsKeyId?: string | null } = {}): MediaStore {
   const sse = opts.kmsKeyId ? { ServerSideEncryption: "aws:kms" as const, SSEKMSKeyId: opts.kmsKeyId } : {};
