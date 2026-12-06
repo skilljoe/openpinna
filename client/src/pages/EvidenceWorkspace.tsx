@@ -12,9 +12,13 @@ import {
 } from "@/lib/evidenceApi";
 import { uploadEvidence, type UploadProgress } from "@/lib/evidenceUpload";
 import { CaseGovernance } from "./evidence/CaseGovernance";
+import { CaseSearch } from "./evidence/review/CaseSearch";
+import { ReviewPanel, type Focus } from "./evidence/review/ReviewPanel";
+import type { SearchHit } from "@/lib/reviewApi";
 import { SUPPORT_EMAIL } from "@/lib/site";
 
-// Illustrative preview of the review tools that are still being built. Never real case data.
+// Illustrative preview of guidance prompts, which are still being built (the viewer, transcripts,
+// redaction and search above are real). Never real case data.
 const previewVideos = [
   { id: "preview", title: "Intersection response · camera 01", caseName: "Sample case A", duration: "18:42", status: "Analyzed", timestamp: "Sample · 13:42", transcript: "[00:00:04] Unit arrives at the intersection and identifies the primary contact.\n[00:02:16] Guidance prompt: establish scene perimeter before moving toward the vehicle.\n[00:07:31] Officer states the reason for the stop and requests identification.\n[00:13:08] Secondary unit acknowledges and confirms the next procedural step." },
   { id: "preview-002", title: "Public contact · camera 02", caseName: "Sample case A", duration: "09:16", status: "Ready for review", timestamp: "Sample · 14:01", transcript: "[00:00:12] Contact begins near the north entrance.\n[00:01:48] Participant response requires human review.\n[00:05:22] Context marker: additional source material may clarify sequence." },
@@ -28,7 +32,6 @@ const previewTriggers = [
 
 type TriggerState = "open" | "reviewed" | "dismissed" | "escalated";
 type UploadRow = { key: string; name: string; progress: UploadProgress; evidenceId?: string; controller: AbortController };
-type Preview = { url: string; mimeType: string | null; title: string; sha256: string } | null;
 
 const formatTimestamp = (value: string) => new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 const shortHash = (hash: string) => `${hash.slice(0, 10)}…${hash.slice(-6)}`;
@@ -79,7 +82,8 @@ export default function EvidenceWorkspace() {
   const [caseMessage, setCaseMessage] = useState("");
   const [uploads, setUploads] = useState<UploadRow[]>([]);
   const [dragging, setDragging] = useState(false);
-  const [preview, setPreview] = useState<Preview>(null);
+  const [reviewing, setReviewing] = useState(false);
+  const [focus, setFocus] = useState<Focus | null>(null);
   const [itemMessage, setItemMessage] = useState("");
   const [downloadReason, setDownloadReason] = useState("");
   const [askReason, setAskReason] = useState(false);
@@ -106,7 +110,7 @@ export default function EvidenceWorkspace() {
   }, [navigate]);
 
   const openCase = useCallback(async (c: CaseRecord) => {
-    setActiveCase(c); setSelected(null); setEntries([]); setChecks([]); setPreview(null);
+    setActiveCase(c); setSelected(null); setEntries([]); setChecks([]); setReviewing(false); setFocus(null);
     setTimelineStatus("Select an evidence item to see its history.");
     try { setItems(await listEvidence(c.id)); } catch (error) { setCaseMessage(error instanceof Error ? error.message : "Could not load this case."); }
   }, []);
@@ -121,7 +125,7 @@ export default function EvidenceWorkspace() {
   }, []);
 
   async function openItem(item: EvidenceItem) {
-    setSelected(item); clearFilters(); setPreview(null); setItemMessage(""); setAskReason(false); setDownloadReason(""); setNote("");
+    setSelected(item); clearFilters(); setReviewing(false); setFocus(null); setItemMessage(""); setAskReason(false); setDownloadReason(""); setNote("");
     try { await recordView(item); await loadCustody(item); }
     catch (error) { setTimelineStatus(error instanceof Error ? error.message : "Could not load the custody history."); }
   }
@@ -176,15 +180,24 @@ export default function EvidenceWorkspace() {
     }
   }
 
-  async function openFile() {
+  // Opens the review panel (viewer, transcript, text, redaction). The panel records the view.
+  function openFile() {
     if (!selected) return;
-    setItemMessage(""); setBusy(true);
-    try {
-      const out = await accessEvidence(selected.id, "VIEW", "Opened the file for review");
-      setPreview({ url: out.url, mimeType: out.mimeType, title: selected.title, sha256: out.sha256 });
-      await loadCustody(selected);
-    } catch (error) { setItemMessage(error instanceof Error ? error.message : "The file could not be opened."); }
-    finally { setBusy(false); }
+    setItemMessage(""); setReviewing(true);
+    requestAnimationFrame(() => document.getElementById("viewer")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
+
+  // A search result: open its item, then jump to the line, page or custody event it found.
+  async function openHit(hit: SearchHit) {
+    const item = items.find((i) => i.id === hit.evidence_id) ?? (await getEvidence(hit.evidence_id).catch(() => null));
+    if (!item) return;
+    await openItem(item);
+    if (hit.source === "note" && hit.chain_index != null) { setQuery(String(hit.chain_index)); document.getElementById("custody")?.scrollIntoView({ behavior: "smooth" }); return; }
+    if (item.status === "verified") {
+      setReviewing(true);
+      setFocus({ ms: hit.start_ms, page: hit.page, key: Date.now() });
+      requestAnimationFrame(() => document.getElementById("viewer")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    }
   }
 
   async function downloadFile(e: React.FormEvent) {
@@ -288,6 +301,7 @@ export default function EvidenceWorkspace() {
         {items.length ? <table className="ws-table"><thead><tr><th scope="col">Item</th><th scope="col">Type</th><th scope="col">Size</th><th scope="col">Captured</th><th scope="col">Integrity</th></tr></thead><tbody>{items.map((item) => <tr key={item.id} className={selected?.id === item.id ? "is-selected" : ""}><td><button type="button" className="link-button" onClick={() => openItem(item)}>{item.title}</button>{item.original_filename && item.original_filename !== item.title && <small>{item.original_filename}</small>}</td><td>{item.kind}</td><td>{formatBytes(item.size_bytes)}</td><td>{item.captured_at ? formatTimestamp(item.captured_at) : "Not recorded"}</td><td><span className={`ws-status is-${item.status}`}>{STATUS_TEXT[item.status ?? ""] ?? item.status}</span></td></tr>)}</tbody></table>
           : <p className="login-message">{canWrite(caseRole) ? "No evidence in this case yet. Add the first file above." : "No evidence has been added to this case yet."}</p>}
       </div>
+      <CaseSearch caseId={activeCase.id} onOpen={openHit} />
       <CaseGovernance caseRecord={activeCase} items={items} role={caseRole} onChanged={() => refreshCase(activeCase.id)} />
     </section>}
 
@@ -299,16 +313,14 @@ export default function EvidenceWorkspace() {
           <div className="ws-item-badges">{selected?.status && <span className={`ws-status is-${selected.status}`}>{STATUS_TEXT[selected.status]}</span>}{checks.length > 0 && <span className={`custody-badge ${chainIntact ? "" : "is-broken"}`}>{chainIntact ? "Chain intact" : "Chain broken"}</span>}</div></div>
         {selected && <div className="ws-item-actions">
           {selected.status === "verified" ? <>
-            <button type="button" className="custody-clear" onClick={openFile} disabled={busy}><Eye size={14} aria-hidden /> Open file</button>
+            <button type="button" className="custody-clear" onClick={openFile} disabled={busy || reviewing}><Eye size={14} aria-hidden /> Open in viewer</button>
             {!askReason ? <button type="button" className="custody-clear" onClick={() => setAskReason(true)}><Download size={14} aria-hidden /> Download</button>
               : <form className="ws-inline-form" onSubmit={downloadFile}><label><span className="sr-only">Reason for download</span><input required minLength={5} maxLength={2000} value={downloadReason} onChange={(e) => setDownloadReason(e.target.value)} placeholder="Reason, e.g. Crown disclosure request 24-001" /></label><button type="submit" className="custody-clear" disabled={busy}>Download</button><button type="button" className="link-button" onClick={() => setAskReason(false)}>Cancel</button></form>}
           </> : <span className="ws-hint">{selected.status === "mismatch" ? "The stored file does not match what the uploading device sent. It cannot be opened; contact your administrator." : selected.status === "failed" ? "The stored file could not be read for its integrity check. Contact your administrator." : selected.status === "cancelled" ? "This upload was cancelled before it finished." : selected.status === "disposed" ? "This file was disposed of under its retention schedule after two approvals. Its record and full custody history are kept." : <>The file opens once its integrity check passes. <button type="button" className="link-button" onClick={refreshSelected}>Refresh</button></>}</span>}
           {itemRole && itemRole !== "viewer" && <form className="ws-inline-form" onSubmit={submitNote}><label><span className="sr-only">Add a note to the custody history</span><input maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note to the custody history" /></label><button type="submit" className="custody-clear" disabled={busy || !note.trim()}><MessageSquarePlus size={14} aria-hidden /> Add note</button></form>}
         </div>}
         {itemMessage && <p className="login-message" role="status">{itemMessage}</p>}
-        {preview && <div className="ws-preview"><div className="ws-preview-top"><strong>{preview.title}</strong><button type="button" className="link-button" onClick={() => setPreview(null)}>Close</button></div>
-          {preview.mimeType?.startsWith("video/") ? <video controls src={preview.url} /> : preview.mimeType?.startsWith("audio/") ? <audio controls src={preview.url} /> : preview.mimeType?.startsWith("image/") ? <img src={preview.url} alt={preview.title} /> : <p><a href={preview.url} target="_blank" rel="noopener noreferrer">Open the file in a new tab</a> (the link works for 5 minutes).</p>}
-          <small>Showing the stored version whose SHA-256 is {preview.sha256}. This view was recorded in the custody history.</small></div>}
+        {reviewing && selected && selected.status === "verified" && <div id="viewer"><ReviewPanel item={selected} role={itemRole} focus={focus} onCustodyChanged={() => { loadCustody(selected).catch(() => undefined); }} onClose={() => { setReviewing(false); setFocus(null); }} /></div>}
         <div className="custody-filters" role="search" aria-label="Filter custody history"><label className="custody-search"><Search size={16} aria-hidden /><span className="sr-only">Search evidence history</span><input type="search" placeholder="Search action, person, note, signature…" value={query} onChange={(e) => setQuery(e.target.value)} disabled={!entries.length} /></label><label><span className="sr-only">Filter by action</span><select value={actionFilter} onChange={(e) => setActionFilter(e.target.value)} disabled={!entries.length}><option value="ALL">All actions</option>{actions.map((a) => <option key={a} value={a}>{ACTION_TEXT[a] ?? a}</option>)}</select></label><label><span className="sr-only">Filter by person</span><select value={actorFilter} onChange={(e) => setActorFilter(e.target.value)} disabled={!entries.length}><option value="ALL">Everyone</option>{actors.map((a) => <option key={a} value={a}>{a.startsWith("system:") ? SYSTEM_ACTORS[a] ?? a : actorLabel({ actor_id: a, actor_label: null })}</option>)}</select></label><label className="custody-date"><span className="sr-only">Filter by date</span><input type="date" value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} disabled={!entries.length} /></label>{hasFilters && <button className="custody-clear" type="button" onClick={clearFilters}><X size={14} aria-hidden /> Clear</button>}</div>
         <div className="custody-results"><span><Filter size={14} aria-hidden /> Showing {filtered.length} of {entries.length} events</span>{hasFilters && <strong>Filters active</strong>}</div>
         {filtered.length ? <ol className="custody-timeline">{filtered.map(({ entry, check }) => { const ok = check?.linked && check?.hashMatches; return <li key={`${entry.sequence}-${entry.hash_signature}`}><div className={`custody-node ${ok ? "" : "is-broken"}`}>{ok ? <FileCheck2 size={16} aria-hidden /> : <ShieldAlert size={16} aria-hidden />}</div><div className="custody-event"><div className="custody-event-top"><strong>{ACTION_TEXT[entry.action] ?? entry.action}</strong><time dateTime={entry.created_at}><Clock3 size={13} aria-hidden /> {formatTimestamp(entry.created_at)}</time></div><p>By <b>{actorLabel(entry)}</b>{entry.note ? ` · ${entry.note}` : ""}</p><small>Event {entry.chain_index + 1} · signature {shortHash(entry.hash_signature)}{entry.file_sha256 ? ` · file ${shortHash(entry.file_sha256)}` : ""} · {ok ? "verified" : !check?.linked ? "does not link to the previous event" : "hash does not match its contents"}</small></div></li>; })}</ol>
@@ -317,7 +329,7 @@ export default function EvidenceWorkspace() {
     </section>
 
     <section className="review-section shell" id="review" aria-labelledby="review-heading">
-      <div className="review-heading"><div><p className="eyebrow">Coming next · illustrative preview</p><h2 id="review-heading">Select an item. See the context.</h2></div><span className="preview-label"><Video size={14} aria-hidden /> Sample data, not real cases</span></div>
+      <div className="review-heading"><div><p className="eyebrow">Coming next · guidance prompts · illustrative preview</p><h2 id="review-heading">Select an item. See the context.</h2></div><span className="preview-label"><Video size={14} aria-hidden /> Sample data, not real cases</span></div>
       <div className="review-grid"><div className="video-list">{previewVideos.map((video) => <button className={`video-item ${selectedVideo.id === video.id ? "is-selected" : ""}`} key={video.id} type="button" aria-pressed={selectedVideo.id === video.id} onClick={() => selectVideo(video.id)}><span className="video-thumb"><PlayCircle size={22} aria-hidden /><small>{video.duration}</small></span><span className="video-copy"><strong>{video.title}</strong><small>{video.caseName} · {video.timestamp}</small><em>{video.status}</em></span></button>)}</div><div className="transcript-panel"><div className="transcript-top"><div><span className="panel-kicker">Sample item</span><h3>{selectedVideo.title}</h3><p>{selectedVideo.caseName} · {selectedVideo.timestamp}</p></div><span className="custody-badge">{selectedVideo.status}</span></div><div className="transcript-body"><div className="transcript-label"><FileText size={15} aria-hidden /> Transcript sample</div><pre>{selectedVideo.transcript}</pre></div><p className="filler-note">Sample transcript. Transcription, speaker separation and confidence review will come from the evidence service, and every interpretation stays with authorized people.</p></div></div>
       <div className="trigger-heading"><div><p className="eyebrow">Automatic prompts · illustrative preview</p><h3>Signals that bring the next step forward.</h3></div><span>Sample data</span></div>
       <div className="trigger-grid">{previewTriggers.map((trigger) => { const Icon = trigger.icon; const state = triggerStates[trigger.title] || "open"; return <article className={`trigger-card trigger-${trigger.tone} trigger-state-${state}`} key={trigger.title}><div className="trigger-card-icon"><Icon size={18} aria-hidden /><span className="trigger-state-label">{state === "open" ? "Needs attention" : state}</span></div><span>{trigger.label}</span><h4>{trigger.title}</h4><p>{trigger.detail}</p><div className="trigger-actions">{state === "open" ? <><button type="button" onClick={() => setTriggerState(trigger.title, "reviewed")}><Check size={14} aria-hidden /> Review</button><button type="button" onClick={() => setTriggerState(trigger.title, "dismissed")}><X size={14} aria-hidden /> Dismiss</button><button type="button" onClick={() => setTriggerState(trigger.title, "escalated")}><TriangleAlert size={14} aria-hidden /> Escalate</button></> : <button className="trigger-reset" type="button" onClick={() => setTriggerState(trigger.title, "open")}>Reopen</button>}</div></article>; })}</div>

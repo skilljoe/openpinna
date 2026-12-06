@@ -9,9 +9,9 @@ import { Link } from 'wouter';
 import { Download, Eye, FileDown, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
-type Item = { evidence_id: string; title: string; original_filename: string | null; mime_type: string | null; kind: string | null; size_bytes: number | null; sha256: string | null; status: string };
+type Item = { evidence_id: string; title: string; original_filename: string | null; mime_type: string | null; kind: string | null; size_bytes: number | null; sha256: string | null; status: string; redacted?: boolean };
 type Package = { id: string; title: string; recipient_name: string; recipient_org: string | null; purpose: string; organization: string | null; case_number: string | null; created_at: string; expires_at: string; items: Item[] };
-type Preview = { url: string; mimeType: string | null; title: string; sha256: string };
+type Preview = { url: string; mimeType: string | null; title: string; sha256: string; redacted: boolean };
 
 const fmt = (value: string) => new Intl.DateTimeFormat('en-CA', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 const formatBytes = (n?: number | null) => {
@@ -57,7 +57,7 @@ export default function DisclosurePortal() {
     setMessage(''); setBusy(true);
     try {
       const out = await call<{ url: string; sha256: string; mimeType: string | null }>('file', { token, evidenceId: item.evidence_id, action });
-      if (action === 'VIEW') setPreview({ url: out.url, mimeType: out.mimeType, title: item.title, sha256: out.sha256 });
+      if (action === 'VIEW') setPreview({ url: out.url, mimeType: out.mimeType, title: item.title, sha256: out.sha256, redacted: Boolean(item.redacted) });
       else {
         const a = document.createElement('a'); a.href = out.url; a.rel = 'noopener noreferrer'; document.body.appendChild(a); a.click(); a.remove();
         setMessage(`Download started for ${item.original_filename ?? item.title}. Its SHA-256 must be ${out.sha256}.`);
@@ -97,13 +97,13 @@ export default function DisclosurePortal() {
         </section>
 
         <section className="custody-card" aria-labelledby="items-heading">
-          <div className="gov-card-top"><FileDown size={18} aria-hidden /><div><span className="panel-kicker">Items</span><strong id="items-heading">{pkg.items.length} original file{pkg.items.length === 1 ? '' : 's'}</strong><small>These are exact copies of the stored originals. The SHA-256 next to each file is the fingerprint the evidence service verified when it was stored.</small></div></div>
+          <div className="gov-card-top"><FileDown size={18} aria-hidden /><div><span className="panel-kicker">Items</span><strong id="items-heading">{pkg.items.length} file{pkg.items.length === 1 ? '' : 's'}{pkg.items.some((i) => i.redacted) ? `, ${pkg.items.filter((i) => i.redacted).length} redacted` : ''}</strong><small>Originals are exact copies of the stored files; the SHA-256 next to each is the fingerprint the evidence service verified when it was stored. A redacted copy is a new file made from a verified original with some areas blacked out or sounds removed; the manifest lists the original's fingerprint, the copy's, and exactly what was removed.</small></div></div>
           <ul className="gov-list disclose-items">{pkg.items.map((item) => <li key={item.evidence_id}>
-            <div><b>{item.title}</b>{item.original_filename && item.original_filename !== item.title ? ` · ${item.original_filename}` : ''} · {formatBytes(item.size_bytes)}{item.mime_type ? ` · ${item.mime_type}` : ''}</div>
+            <div><b>{item.title}</b>{item.redacted ? <> · <span className="ws-status is-verifying">Redacted copy</span></> : null}{item.original_filename && item.original_filename !== item.title ? ` · ${item.original_filename}` : ''} · {formatBytes(item.size_bytes)}{item.mime_type ? ` · ${item.mime_type}` : ''}</div>
             {item.sha256 && <code className="custody-hash" title={item.sha256}>SHA-256 {item.sha256}</code>}
             {item.status === 'verified' ? <div className="gov-actions">
               <button type="button" className="custody-clear" disabled={busy} onClick={() => access(item, 'VIEW')}><Eye size={14} aria-hidden /> View</button>
-              <button type="button" className="custody-clear" disabled={busy} onClick={() => access(item, 'DOWNLOAD')}><Download size={14} aria-hidden /> Download original</button>
+              <button type="button" className="custody-clear" disabled={busy} onClick={() => access(item, 'DOWNLOAD')}><Download size={14} aria-hidden /> {item.redacted ? 'Download redacted copy' : 'Download original'}</button>
             </div> : <small>This item is no longer available.</small>}
           </li>)}</ul>
           {message && <p className="login-message" role="status">{message}</p>}
@@ -112,7 +112,7 @@ export default function DisclosurePortal() {
               {preview.mimeType?.startsWith('video/') ? <video controls src={preview.url} /> : preview.mimeType?.startsWith('audio/') ? <audio controls src={preview.url} /> : preview.mimeType?.startsWith('image/') ? <img src={preview.url} alt={preview.title} /> : <p><a href={preview.url} target="_blank" rel="noopener noreferrer">Open the file in a new tab</a> (the link works for 5 minutes).</p>}
               <span className="disclose-preview-mark" aria-hidden>{watermark}</span>
             </div>
-            <small>Showing the stored original whose SHA-256 is {preview.sha256}. This view was recorded.</small></div>}
+            <small>Showing the {preview.redacted ? 'redacted copy' : 'stored original'} whose SHA-256 is {preview.sha256}. This view was recorded.</small></div>}
         </section>
 
         <section className="custody-card" aria-labelledby="verify-heading">
