@@ -36,7 +36,7 @@ export function ContactForm() {
     <label>Organization<input name="organization" autoComplete="organization" maxLength={200} value={form.organization} onChange={set('organization')} /></label>
     <label>Phone <span>(optional)</span><input name="phone" type="tel" autoComplete="tel" maxLength={50} value={form.phone} onChange={set('phone')} /></label>
     <label>Message<textarea required name="message" rows={4} maxLength={5000} value={form.message} onChange={set('message')} /></label>
-    <label className="hp-field" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" name="website" value={form.website} onChange={set('website')} /></label>
+    <label className="hp-field" aria-hidden="true" inert>Website<input tabIndex={-1} autoComplete="off" name="website" value={form.website} onChange={set('website')} /></label>
     <Turnstile onToken={setToken} resetKey={reset} />
     <button className="button button-light" type="submit" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Join the pilot conversation'} <Send size={16} aria-hidden /></button>
     {error && <p className="form-error" role="alert">{error}</p>}

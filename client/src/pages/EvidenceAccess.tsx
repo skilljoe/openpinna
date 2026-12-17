@@ -39,7 +39,7 @@ export function EvidenceRequestAccess() {
         <label>Organization<input required autoComplete="organization" value={form.organization} onChange={set('organization')} maxLength={200} /></label>
         <label>Role or title<input autoComplete="organization-title" value={form.role_title} onChange={set('role_title')} maxLength={200} /></label>
         <label>Why do you need access?<textarea rows={3} value={form.reason} onChange={set('reason')} maxLength={2000} /></label>
-        <label className="hp-field" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} /></label>
+        <label className="hp-field" aria-hidden="true" inert>Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} /></label>
         <Turnstile onToken={setToken} resetKey={reset} />
         <button className="button button-dark" type="submit" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send request'} <ArrowRight size={16} aria-hidden /></button>
         {error && <p className="login-message" role="alert">{error}</p>}
