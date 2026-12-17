@@ -84,8 +84,12 @@ export async function hashIp(ip: string | null): Promise<string | null> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// Saves a submission. Returns false instead of throwing, so a database outage
+// (for example a paused project) never stops the email from going out.
 export async function insertRow(env: Env, table: string, row: Record<string, unknown>, fetcher = fetch) {
-  const res = await fetcher(`${env.SUPABASE_URL}/rest/v1/${table}`, {
+  let res: Response;
+  try {
+    res = await fetcher(`${env.SUPABASE_URL}/rest/v1/${table}`, {
     method: "POST",
     headers: {
       apikey: env.SUPABASE_SECRET_KEY,
@@ -93,8 +97,13 @@ export async function insertRow(env: Env, table: string, row: Record<string, unk
       Prefer: "return=minimal",
     },
     body: JSON.stringify(row),
-  });
-  if (!res.ok) throw new FormError(502, "We could not save your message. Please try again shortly.");
+    });
+  } catch (e) {
+    console.error("Form storage request failed", e);
+    return false;
+  }
+  if (!res.ok) console.error(`Form storage failed: ${table} returned ${res.status}`);
+  return res.ok;
 }
 
 const esc = (s: string) =>
@@ -105,7 +114,9 @@ export async function notify(env: Env, subject: string, row: Record<string, unkn
     .filter(([k, v]) => v && k !== "source_ip_hash")
     .map(([k, v]) => `<tr><th align="left">${esc(k)}</th><td>${esc(String(v))}</td></tr>`)
     .join("");
-  const res = await fetcher("https://api.resend.com/emails", {
+  let res: Response;
+  try {
+    res = await fetcher("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -115,8 +126,12 @@ export async function notify(env: Env, subject: string, row: Record<string, unkn
       subject,
       html: `<table cellpadding="6">${lines}</table>`,
     }),
-  });
-  // The submission is already stored; a failed notification must not lose it.
+    });
+  } catch (e) {
+    console.error("Form notification request failed", e);
+    return false;
+  }
+  if (!res.ok) console.error(`Form notification failed: Resend returned ${res.status}`);
   return res.ok;
 }
 
@@ -181,9 +196,13 @@ export async function handleForm(
     await verifyTurnstile(env, body["cf-turnstile-response"], ip, fetcher);
     const row: Record<string, unknown> = clean(body, opts.fields);
     if (opts.table === "inquiries") row.source_ip_hash = await hashIp(ip);
-    await insertRow(env, opts.table, row, fetcher);
+    // Email first, then save: the team still gets the lead if the database is
+    // down, and the database still keeps it if email is down. Only when both
+    // fail does the visitor see an error, with a direct address to write to.
     const emailed = await notify(env, opts.subject(row as Record<string, string | null>), row, String(row.email), fetcher);
-    return json(200, { ok: true, emailed });
+    const saved = await insertRow(env, opts.table, row, fetcher);
+    if (!emailed && !saved) throw new FormError(502, "We could not send your message right now. Please email hello@openpinna.ca.");
+    return json(200, { ok: true, emailed, saved });
   } catch (e) {
     if (e instanceof FormError) return json(e.status, { error: e.message });
     console.error(e);
