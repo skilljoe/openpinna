@@ -43,7 +43,7 @@ Interactions should disclose context rather than decorate. Clicking a map marker
 Use short 160–240ms ease-out transitions for buttons, map detail panels, and navigation. Allow markers and stat cards to fade up in a staggered editorial rhythm, but respect `prefers-reduced-motion`. Never animate essential information or create a moving background that competes with the map.
 
 ### Typography System
-Use **Space Grotesk** for headlines and labels, with **Source Sans 3** for readable body copy and evidence notes. Headlines use tight tracking and a strong 700 weight; metadata is 11–13px uppercase with generous letter spacing; body text stays between 16–20px for comfortable reading.
+Use **Source Serif 4** for headlines and **Inter** for labels, buttons and body copy (changed from Space Grotesk and Source Sans 3 in December 2026). Headlines use a regular weight and light negative tracking; metadata is 11–13px uppercase with modest letter spacing; body text stays between 16–20px for comfortable reading.
 
 ### Brand Essence
 OpenPinna makes the cost and context of police misconduct visible so communities and departments can act on evidence, not assumptions. Personality: **clear, accountable, humane**.
