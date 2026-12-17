@@ -5,6 +5,8 @@ import "./data-page.css";
 import "./index.css";
 import "./controls.css";
 import { pageFor } from "./lib/pages";
+import "./looks/index.css";
+import { startLookMotion } from "./looks/motion";
 
 // Public pages arrive with their HTML already rendered at build time (scripts/prerender.ts), so
 // React hydrates it once the page's own chunk has loaded (the HTML preloads it). Evidence System
@@ -12,7 +14,8 @@ import { pageFor } from "./lib/pages";
 const container = document.getElementById("root")!;
 if (container.firstElementChild) {
   const page = pageFor(window.location.pathname);
-  (page ? page.preload() : Promise.resolve()).catch(() => undefined).finally(() => hydrateRoot(container, <App />));
+  (page ? page.preload() : Promise.resolve()).catch(() => undefined).finally(() => { hydrateRoot(container, <App />); requestAnimationFrame(startLookMotion); });
 } else {
   createRoot(container).render(<App />);
+  requestAnimationFrame(startLookMotion);
 }

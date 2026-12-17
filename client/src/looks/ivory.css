@@ -1,0 +1,77 @@
+/* Look A, "Ivory": closest to the calm, bookish feel. Light everywhere, photo held in a soft frame. */
+html[data-look="ivory"] {
+  --t-bg:#faf9f5; --t-bg-alt:#f2efe7; --t-surface:#fffefb; --t-field:#fbfaf6;
+  --t-ink:#1b1a1f; --t-muted:#5f5b57; --t-line:rgba(60,48,30,.13);
+  --t-accent:#5d47a8; --t-accent-2:#b5679a; --t-focus:rgba(93,71,168,.14);
+  --t-serif:'Source Serif 4 Variable','Source Serif 4',Georgia,serif;
+  --t-display-weight:420; --t-display-tracking:-.022em; --t-em-style:normal; --t-em-weight:420;
+  --t-radius:22px; --t-radius-sm:14px; --t-radius-xs:10px;
+  --t-shadow:0 1px 2px rgba(60,48,30,.05), 0 18px 44px -24px rgba(60,48,30,.22);
+  --t-chip-bg:rgba(250,249,245,.88); --t-chip-ink:#1b1a1f;
+  --t-dark:#2a2830; --t-dark-ink:#f6f3ee; --t-dark-muted:rgba(246,243,238,.72); --t-footer:#201f25; --t-dark-accent:#d9c2ee; --t-dark-glow:rgba(181,103,154,.16);
+  --t-button-bg:linear-gradient(115deg,#5d47a8 0%,#7f58b8 50%,#b5679a 100%); --t-button-ink:#fff;
+  --t-button-radius:12px; --t-button-shadow:0 10px 24px -14px rgba(93,71,168,.55), inset 0 1px 0 rgba(255,255,255,.2);
+  --t-button-shadow-hover:0 14px 30px -14px rgba(181,103,154,.6), inset 0 1px 0 rgba(255,255,255,.2);
+  --t-map-filter:sepia(.18) saturate(.72) brightness(1.02); --t-map-bg:#ece7dc;
+}
+/* Hero: ivory page, text on the left, photograph in a rounded frame on the right. */
+html[data-look="ivory"] .hero-section { min-height:0; background:var(--t-bg); color:var(--t-ink); align-items:center; padding:0; }
+html[data-look="ivory"] .hero-scrim { display:none; }
+html[data-look="ivory"] .hero-image { inset:40px max(24px, calc((100% - 1180px) / 2)) 40px 54%; opacity:1; border-radius:28px; overflow:hidden; box-shadow:var(--t-shadow); }
+html[data-look="ivory"] .hero-image img { filter:saturate(.85) sepia(.08); }
+html[data-look="ivory"] .hero-content { padding:120px 0 110px; }
+html[data-look="ivory"] .hero-copy { max-width:min(560px, 48%); }
+html[data-look="ivory"] .hero-copy h1 { color:var(--t-ink); font-size:clamp(44px,5.2vw,72px); }
+html[data-look="ivory"] .hero-copy h1 em { color:var(--t-accent); }
+html[data-look="ivory"] .hero-deck { color:var(--t-muted); font-size:19px; line-height:1.55; font-family:var(--sans); }
+html[data-look="ivory"] .hero-copy .eyebrow.light { color:var(--t-accent); }
+html[data-look="ivory"] .hero-proof { color:var(--t-muted); }
+html[data-look="ivory"] .film-link { color:var(--t-ink); background:var(--t-surface); border-color:var(--t-line); }
+html[data-look="ivory"] .film-link:hover { color:var(--t-ink); background:#fff; border-color:rgba(60,48,30,.25); }
+html[data-look="ivory"] .hero-evidence-cue { border-left-color:var(--t-accent-2); }
+html[data-look="ivory"] .hero-evidence-cue strong { color:var(--t-ink); }
+html[data-look="ivory"] :is(.hero-evidence-cue span,.hero-evidence-cue small) { color:var(--t-muted); }
+html[data-look="ivory"] .hero-annotation { display:none; }
+@media (max-width:900px) {
+  html[data-look="ivory"] .hero-section { flex-direction:column; align-items:stretch; }
+  html[data-look="ivory"] .hero-image { position:relative; inset:auto; order:2; margin:0 16px 40px; height:300px; border-radius:22px; }
+  html[data-look="ivory"] .hero-content { padding:56px 0 36px; }
+  html[data-look="ivory"] .hero-copy { max-width:none; }
+}
+
+/* ===== Ivory UI: quiet header, card-based platform, framed media ===== */
+html[data-look="ivory"] .site-header { border-bottom-color:transparent; }
+html[data-look="ivory"][data-scrolled] .site-header { border-bottom-color:var(--t-line); background:rgba(250,249,245,.92); }
+html[data-look="ivory"] .portal-link { background:#1b1a1f; box-shadow:none; }
+html[data-look="ivory"] .portal-link:hover { background:var(--t-button-bg); }
+/* Hero photograph settles into its frame */
+@keyframes lk-settle { from { opacity:0; transform:scale(.97); } to { opacity:1; transform:none; } }
+html[data-look="ivory"] .hero-image { animation:lk-settle 1.3s var(--ease) both .1s; }
+/* Signal strip becomes a centred quiet line */
+html[data-look="ivory"] .signal-strip { background:var(--t-bg); border-top:1px solid var(--t-line); border-bottom:1px solid var(--t-line); }
+html[data-look="ivory"] .signal-inner p { color:var(--t-ink); font-family:var(--t-serif); font-size:20px; }
+html[data-look="ivory"] .signal-label { color:var(--t-accent) !important; text-transform:none; letter-spacing:.02em; font-size:13px; }
+html[data-look="ivory"] .signal-inner a { color:var(--t-ink); }
+/* Platform: three cards side by side, like a plan comparison */
+html[data-look="ivory"] .service-list { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; border-top:0; }
+html[data-look="ivory"] .service-row { display:flex; flex-direction:column; align-items:flex-start; gap:14px; padding:30px 28px 26px; min-height:280px; background:var(--t-surface); border:1px solid var(--t-line); border-radius:var(--t-radius); box-shadow:var(--t-shadow); transition:transform .45s var(--ease), box-shadow .45s var(--ease); }
+html[data-look="ivory"] .service-row:hover { padding-left:28px; transform:translateY(-4px); background:var(--t-surface); }
+html[data-look="ivory"] .service-number { display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:color-mix(in srgb, var(--t-accent) 9%, transparent); font-size:13px; }
+html[data-look="ivory"] .service-row h3 { font-family:var(--t-serif); font-size:24px; font-weight:450; }
+html[data-look="ivory"] .service-row p { font-size:15.5px; }
+html[data-look="ivory"] .service-arrow { margin-top:auto; }
+/* Dark bands soften to warm graphite with rounded inset corners */
+html[data-look="ivory"] :is(.privacy-section,.contact-section) { margin:0 clamp(0px,1.6vw,24px); border-radius:32px; }
+html[data-look="ivory"] .contact-section { margin-bottom:24px; }
+html[data-look="ivory"] .site-footer { background:var(--t-bg-alt); color:var(--t-ink); }
+html[data-look="ivory"] .site-footer a { color:var(--t-muted); }
+html[data-look="ivory"] .site-footer a:hover { color:var(--t-ink); }
+html[data-look="ivory"] .footer-brand img { filter:none; }
+html[data-look="ivory"] .site-footer :is(.footer-brand p,.footer-bottom,.footer-bottom p) { color:var(--t-muted); }
+html[data-look="ivory"] .site-footer .footer-label { color:var(--t-ink) !important; font-weight:600; }
+@media (max-width:900px) {
+  html[data-look="ivory"] .service-list { grid-template-columns:1fr; }
+  html[data-look="ivory"] .service-row { min-height:0; }
+  html[data-look="ivory"] :is(.privacy-section,.contact-section) { margin:0 10px; border-radius:24px; }
+  html[data-look="ivory"] .contact-section { margin-bottom:10px; }
+}

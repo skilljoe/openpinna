@@ -1,0 +1,61 @@
+/* Look B, "Dusk": keeps today's full-bleed photograph and dark bands, warmed to plum and linen,
+   with an editorial serif and italic emphasis. The most continuous with the current site. */
+html[data-look="dusk"] {
+  --t-bg:#f7f3ec; --t-bg-alt:#efe8dd; --t-surface:#fffcf7; --t-field:#fbf8f2;
+  --t-ink:#211d26; --t-muted:#625a60; --t-line:rgba(70,45,55,.14);
+  --t-accent:#6b4bb8; --t-accent-2:#c25b98; --t-focus:rgba(107,75,184,.15);
+  --t-serif:'Newsreader Variable','Newsreader',Georgia,serif;
+  --t-display-weight:400; --t-display-tracking:-.018em; --t-em-style:italic; --t-em-weight:400;
+  --t-radius:18px; --t-radius-sm:12px; --t-radius-xs:9px;
+  --t-shadow:0 1px 2px rgba(70,45,55,.05), 0 22px 50px -26px rgba(70,45,55,.28);
+  --t-chip-bg:rgba(33,29,38,.72); --t-chip-ink:#f7f3ec;
+  --t-dark:#231e2b; --t-dark-panel:#2b2534; --t-dark-ink:#f7f3ec; --t-dark-muted:rgba(247,243,236,.72); --t-footer:#1a1620; --t-dark-accent:#e5c3e8; --t-dark-glow:rgba(194,91,152,.2);
+  --t-button-bg:linear-gradient(115deg,#5b3bc4 0%,#8a46c9 45%,#d84a9b 100%); --t-button-ink:#fff;
+  --t-button-radius:14px; --t-button-shadow:0 12px 30px -12px rgba(91,59,196,.6), inset 0 1px 0 rgba(255,255,255,.22);
+  --t-button-shadow-hover:0 18px 38px -14px rgba(216,74,155,.65), inset 0 1px 0 rgba(255,255,255,.22);
+  --t-map-filter:sepia(.12) saturate(.8); --t-map-bg:#e9e2d6;
+}
+html[data-look="dusk"] .hero-section { background:#231e2b; }
+html[data-look="dusk"] .hero-image img { filter:saturate(.8) sepia(.12); }
+html[data-look="dusk"] .hero-scrim { background:linear-gradient(90deg,rgba(35,30,43,.93) 0%,rgba(35,30,43,.7) 44%,rgba(35,30,43,.12) 100%),linear-gradient(0deg,rgba(35,30,43,.6),transparent 60%); }
+html[data-look="dusk"] .hero-copy h1 { font-size:clamp(48px,6.6vw,88px); line-height:1.02; }
+html[data-look="dusk"] .hero-copy h1 em { color:#e8c3ee; }
+html[data-look="dusk"] .hero-deck { font-size:clamp(20px,2vw,24px); line-height:1.4; color:rgba(247,243,236,.8); }
+html[data-look="dusk"] .eyebrow.light { color:#e8c3ee; }
+html[data-look="dusk"] .site-header { background:rgba(247,243,236,.9); }
+html[data-look="dusk"] .lede { font-style:italic; }
+
+/* ===== Dusk UI: an editorial magazine ===== */
+/* Header floats transparent over the photograph, turns to linen once you scroll, tucks away while
+   reading down and returns when you scroll up. A thin gradient line shows reading progress. */
+html[data-look="dusk"] body:has(.hero-section) .site-header { position:fixed; left:0; right:0; background:transparent; border-bottom-color:transparent; -webkit-backdrop-filter:none; backdrop-filter:none; }
+html[data-look="dusk"] body:has(.hero-section) .site-header .brand img { filter:brightness(0) invert(1); transition:filter .4s var(--ease); }
+html[data-look="dusk"] body:has(.hero-section) .site-header :is(.desktop-nav a,.header-video,.menu-toggle) { color:#f7f3ec; }
+html[data-look="dusk"][data-scrolled] .site-header, html[data-look="dusk"] body:has(.mobile-nav) .site-header { background:rgba(247,243,236,.94) !important; -webkit-backdrop-filter:blur(16px) !important; backdrop-filter:blur(16px) !important; border-bottom-color:var(--t-line) !important; }
+html[data-look="dusk"][data-scrolled] .site-header .brand img, html[data-look="dusk"] body:has(.mobile-nav) .site-header .brand img { filter:none !important; }
+html[data-look="dusk"][data-scrolled] .site-header :is(.desktop-nav a,.header-video,.menu-toggle), html[data-look="dusk"] body:has(.mobile-nav) .site-header :is(.desktop-nav a,.header-video,.menu-toggle) { color:var(--t-ink) !important; }
+html[data-look="dusk"][data-scroll-dir="down"]:not(:has(.mobile-nav)) .site-header { transform:translateY(-100%); }
+html[data-look="dusk"] .site-header:after { content:''; position:absolute; left:0; bottom:-1px; height:2px; width:100%; transform-origin:left; transform:scaleX(var(--lk-progress,0)); background:linear-gradient(90deg,var(--t-accent),var(--t-accent-2)); opacity:0; transition:opacity .3s; }
+html[data-look="dusk"][data-scrolled] .site-header:after { opacity:1; }
+/* Hero photograph drifts in slowly */
+@keyframes lk-drift { from { transform:scale(1.08); } to { transform:scale(1); } }
+html[data-look="dusk"] .hero-image img { animation:lk-drift 14s cubic-bezier(.2,.6,.2,1) both; }
+html[data-look="dusk"] .hero-section { min-height:100svh; max-height:980px; }
+/* Section openers read like chapter heads: a hairline, then the label */
+html[data-look="dusk"] main section .eyebrow:not(.light) { display:flex; align-items:center; gap:14px; font-style:italic; font-family:var(--t-serif) !important; font-size:17px; font-weight:400; letter-spacing:0; }
+html[data-look="dusk"] main section .eyebrow:not(.light):before { content:''; width:36px; height:1px; background:currentColor; opacity:.6; }
+/* Platform: an editorial index with large serif numerals */
+html[data-look="dusk"] .service-row { grid-template-columns:110px minmax(200px,.8fr) 1fr 30px; padding:38px 12px; border-radius:0; }
+html[data-look="dusk"] .service-number { font-family:var(--t-serif) !important; font-size:52px; font-weight:300; font-style:italic; line-height:1; color:color-mix(in srgb, var(--t-accent) 70%, transparent); }
+html[data-look="dusk"] .service-row h3 { font-family:var(--t-serif); font-size:30px; font-weight:400; }
+html[data-look="dusk"] .service-row:hover { background:transparent; padding-left:28px; }
+html[data-look="dusk"] .service-row:hover h3 { font-style:italic; }
+/* Pull quote set large */
+html[data-look="dusk"] .pull-quote { font-size:clamp(26px,2.6vw,36px); font-style:italic; line-height:1.3; color:var(--t-ink); }
+html[data-look="dusk"] .contact-section h2 { font-size:clamp(44px,6vw,80px); }
+@media (max-width:600px) {
+  html[data-look="dusk"] .service-row { grid-template-columns:56px 1fr 24px; padding:28px 4px; }
+  html[data-look="dusk"] .service-number { font-size:36px; }
+  html[data-look="dusk"] .service-row h3 { font-size:23px; }
+  html[data-look="dusk"] .hero-section { min-height:100svh; }
+}
