@@ -93,3 +93,23 @@ test('marker codes are unique, so no two places look alike', () => {
   const codes = atlas.places.map((p) => (p as Place & { code: string }).code);
   assert.equal(new Set(codes).size, codes.length, 'duplicate marker code');
 });
+
+test('money reads in billions from a billion up, so no figure looks capped at 1000M', async () => {
+  const { formatMoney } = await import('./atlas.ts');
+  assert.equal(formatMoney(1_704_120_487, 'USD', false, true), '$1.70B');
+  assert.equal(formatMoney(1_094_400_000, 'USD', false, true), '$1.09B');
+  assert.equal(formatMoney(1_704_120_487, 'USD'), '$1.704B');
+  assert.equal(formatMoney(999_600_000, 'USD', false, true), '$1.00B'); // would round to "1000M"
+  assert.equal(formatMoney(999_900_000, 'USD'), '$999.9M');
+  assert.equal(formatMoney(309_510_000, 'USD'), '$309.5M');
+  assert.equal(formatMoney(45_000_000, 'USD', true, true), '~$45.0M');
+  assert.equal(formatMoney(21_590_000, 'CAD'), 'C$21.59M');
+  // Every figure on the map keeps its own value: the shown number, read back, is within half its last digit.
+  for (const { p, f } of all) {
+    const shown = formatMoney(f.amount, f.currency as 'USD' | 'CAD', false, true);
+    const m = /([\d.]+)([MB])$/.exec(shown)!;
+    const unit = m[2] === 'B' ? 1e9 : 1e6;
+    const step = unit * 10 ** -(m[1].split('.')[1]?.length ?? 0);
+    assert.ok(Math.abs(Number(m[1]) * unit - f.amount) <= step / 2 + 1, `${p.label}: ${shown} vs ${f.amount}`);
+  }
+});

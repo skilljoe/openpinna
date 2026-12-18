@@ -1,0 +1,91 @@
+/* Daylight: the lightest and airiest. Sage-tinted neutrals, a soft rounded serif,
+   no dark bands above the footer, and (as a deliberate alternative to the gradient glow) a calm
+   solid ink pill button that only glows on hover. */
+html[data-look="daylight"] {
+  --t-bg:#f6f5f0; --t-bg-alt:#ebeee6; --t-surface:#fdfdfa; --t-field:#fafaf6;
+  --t-ink:#1e2320; --t-muted:#5b625d; --t-line:rgba(40,55,45,.13);
+  --t-accent:#5a46a6; --t-accent-2:#b0679b; --t-focus:rgba(90,70,166,.14);
+  --t-serif:'Fraunces Variable','Fraunces','Fraunces Fallback',Georgia,serif;
+  --t-display-weight:380; --t-display-tracking:-.02em; --t-em-style:italic; --t-em-weight:350;
+  --t-radius:28px; --t-radius-sm:18px; --t-radius-xs:12px;
+  --t-shadow:0 1px 2px rgba(40,55,45,.04), 0 16px 40px -24px rgba(40,55,45,.2);
+  --t-chip-bg:rgba(253,253,250,.85); --t-chip-ink:#1e2320;
+  --t-dark:#e3e8de; --t-dark-panel:#263029; --t-dark-ink:#1e2320; --t-dark-muted:#535b55; --t-footer:#1f2622; --t-dark-accent:#5a46a6; --t-dark-glow:rgba(176,103,155,.14);
+  --t-button-bg:#1e2320; --t-button-ink:#f6f5f0; --t-button-radius:999px;
+  --t-button-shadow:0 1px 0 rgba(255,255,255,.1) inset;
+  --t-button-shadow-hover:0 10px 28px -10px rgba(90,70,166,.55), 0 0 0 4px rgba(176,103,155,.14);
+  --t-map-filter:saturate(.62) hue-rotate(-8deg) brightness(1.03); --t-map-bg:#e4e8df;
+}
+html[data-look="daylight"] :is(.button-light,.button-dark):hover { background:#2c2640; }
+html[data-look="daylight"] .site-footer .footer-label { color:#c9b8ea !important; }
+/* Hero: light linen wash over the photograph, dark text. */
+html[data-look="daylight"] .hero-section { background:var(--t-bg); color:var(--t-ink); min-height:760px; }
+html[data-look="daylight"] .hero-image { opacity:1; }
+html[data-look="daylight"] .hero-image img { filter:saturate(.82) brightness(1.04) contrast(.98); }
+html[data-look="daylight"] .hero-scrim { background:linear-gradient(90deg,rgba(246,245,240,.95) 0%,rgba(246,245,240,.86) 36%,rgba(246,245,240,.4) 58%,rgba(246,245,240,.04) 100%),linear-gradient(0deg,rgba(246,245,240,.8),transparent 26%); }
+html[data-look="daylight"] .hero-copy h1 { color:var(--t-ink); }
+html[data-look="daylight"] .hero-copy h1 em { color:var(--t-accent); }
+html[data-look="daylight"] .hero-deck { color:var(--t-muted); font-family:var(--sans); font-size:20px; line-height:1.55; }
+html[data-look="daylight"] .eyebrow.light { color:var(--t-accent); }
+html[data-look="daylight"] .hero-proof, html[data-look="daylight"] .hero-annotation { color:var(--t-muted); }
+html[data-look="daylight"] .film-link { color:var(--t-ink); background:rgba(253,253,250,.7); border-color:var(--t-line); }
+html[data-look="daylight"] .film-link:hover { color:var(--t-ink); background:#fff; }
+html[data-look="daylight"] .hero-evidence-cue strong { color:var(--t-ink); }
+html[data-look="daylight"] :is(.hero-evidence-cue span,.hero-evidence-cue small) { color:var(--t-muted); }
+/* Former dark bands become a soft sage panel. */
+html[data-look="daylight"] :is(.privacy-section,.contact-section,.signal-strip,.safety-section,.portal-bottom) { color:var(--t-ink); }
+html[data-look="daylight"] :is(.privacy-lead h2,.contact-section h2,.safety-heading h2,.safety-content h3,.portal-bottom h2,.signal-inner a) { color:var(--t-ink); }
+html[data-look="daylight"] :is(.privacy-lead > p:not(.eyebrow),.contact-section p,.privacy-principle p,.safety-content p,.signal-inner p,.portal-bottom p:not(.eyebrow)) { color:var(--t-muted); }
+html[data-look="daylight"] .privacy-principle { border-top-color:var(--t-line); }
+html[data-look="daylight"] .safety-content { background:var(--t-line); }
+html[data-look="daylight"] .signal-strip { border-top:1px solid var(--t-line); border-bottom:1px solid var(--t-line); }
+html[data-look="daylight"] .form-card { box-shadow:0 24px 60px -30px rgba(40,55,45,.35); }
+
+/* ===== Daylight UI: soft app-like surfaces ===== */
+/* Header is a floating glass pill that narrows a little once you scroll */
+html[data-look="daylight"] .site-header { top:12px; width:min(1240px, calc(100% - 24px)); margin:12px auto 0; border:1px solid var(--t-line); border-radius:999px; background:rgba(253,253,250,.78); box-shadow:0 10px 30px -18px rgba(40,55,45,.35); -webkit-backdrop-filter:blur(18px) saturate(1.4); backdrop-filter:blur(18px) saturate(1.4); }
+html[data-look="daylight"][data-scrolled] .site-header { top:8px; background:rgba(253,253,250,.9); box-shadow:0 16px 40px -20px rgba(40,55,45,.45); }
+html[data-look="daylight"] .site-header .shell { width:calc(100% - 36px); }
+html[data-look="daylight"] .site-header:has(.mobile-nav) { border-radius:26px; }
+html[data-look="daylight"] body:has(.hero-section) .site-header { margin-bottom:-78px; }
+html[data-look="daylight"] .header-inner { min-height:64px; }
+html[data-look="daylight"] .hero-content { padding-top:170px; }
+/* Springy, tactile buttons */
+html[data-look="daylight"] .button, html[data-look="daylight"] .portal-link, html[data-look="daylight"] .filter { transition:transform .5s cubic-bezier(.34,1.56,.64,1), box-shadow .35s var(--ease), background-color .3s var(--ease); }
+html[data-look="daylight"] .button:hover { transform:translateY(-2px) scale(1.02); }
+html[data-look="daylight"] .button:active { transform:scale(.96); }
+html[data-look="daylight"] .portal-link { padding:10px 16px; }
+html[data-look="daylight"] .filter { border-radius:999px; }
+/* Signal strip becomes a floating note */
+html[data-look="daylight"] .signal-strip { background:transparent; border:0; margin-top:-46px; position:relative; z-index:2; }
+html[data-look="daylight"] .signal-inner { background:var(--t-surface); border:1px solid var(--t-line); border-radius:22px; padding:6px 26px; box-shadow:var(--t-shadow); }
+html[data-look="daylight"] .signal-label { color:var(--t-accent) !important; text-transform:none; letter-spacing:.02em; font-size:13px; }
+/* Platform as a bento: one tall card, two stacked */
+html[data-look="daylight"] .service-list { display:grid; grid-template-columns:1.1fr 1fr; grid-template-rows:auto auto; gap:16px; border-top:0; }
+html[data-look="daylight"] .service-row { display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:30px; background:var(--t-surface); border:1px solid var(--t-line); border-radius:var(--t-radius); transition:transform .5s cubic-bezier(.34,1.56,.64,1), box-shadow .4s var(--ease); }
+html[data-look="daylight"] .service-row:first-child { grid-row:span 2; justify-content:flex-end; min-height:400px; background:linear-gradient(160deg,#efeaf8 0%,#fdfdfa 60%); }
+html[data-look="daylight"] .service-row:hover { padding-left:30px; transform:translateY(-4px); background-color:var(--t-surface); box-shadow:var(--t-shadow); }
+html[data-look="daylight"] .service-row:first-child { min-height:360px; }
+html[data-look="daylight"] .service-row:first-child h3 { font-size:34px; margin-top:auto !important; }
+html[data-look="daylight"] .service-row:first-child .service-number { font-family:var(--t-serif) !important; font-size:15px; }
+html[data-look="daylight"] .service-row h3 { font-family:var(--t-serif); font-weight:400; font-size:25px; }
+html[data-look="daylight"] .service-number { font-size:13px; padding:4px 10px; border-radius:999px; background:color-mix(in srgb, var(--t-accent) 10%, transparent); }
+html[data-look="daylight"] .service-arrow { order:-1; align-self:flex-end; }
+/* Former dark sections: rounded sage panels inset from the edges */
+html[data-look="daylight"] :is(.privacy-section,.contact-section) { margin:0 12px; border-radius:36px; }
+html[data-look="daylight"] .contact-section { margin-bottom:12px; }
+html[data-look="daylight"] .privacy-principle { background:var(--t-surface); border:1px solid var(--t-line); border-radius:18px; padding:18px; margin-bottom:12px; }
+html[data-look="daylight"] .site-footer { margin:0 12px 12px; border-radius:36px; }
+@media (max-width:900px) {
+  html[data-look="daylight"] .service-list { grid-template-columns:1fr; }
+  html[data-look="daylight"] .service-row:first-child { grid-row:auto; min-height:300px; }
+  html[data-look="daylight"] .site-header { border-radius:22px; }
+  html[data-look="daylight"] .hero-content { padding-top:140px; }
+  html[data-look="daylight"] .signal-strip { margin-top:-30px; }
+  html[data-look="daylight"] .signal-inner { width:calc(100% - 24px); }
+  html[data-look="daylight"] :is(.privacy-section,.contact-section,.site-footer) { margin-left:8px; margin-right:8px; border-radius:26px; }
+}
+@media (max-width:700px) {
+  html[data-look="daylight"] .hero-scrim { background:linear-gradient(180deg,rgba(246,245,240,.78) 0%,rgba(246,245,240,.88) 45%,rgba(246,245,240,.95) 100%); }
+}
+html[data-look="daylight"] .hero-annotation { padding:12px 14px; border-radius:16px; background:rgba(253,253,250,.78); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); color:var(--t-ink); }
