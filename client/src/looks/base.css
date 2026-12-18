@@ -1,10 +1,12 @@
 /* Design layer. client/index.html sets <html data-look="daylight">; daylight.css sets the
    --t-* tokens and its own layout, and this file maps the site's sections onto those tokens.
    Content, map, forms and behaviour are untouched. */
+@import "@fontsource-variable/source-sans-3/wght.css";
 @import "@fontsource-variable/fraunces/wght.css";
 @import "@fontsource-variable/fraunces/wght-italic.css";
 /* Fallback sized to Fraunces (unitsPerEm 2000, hhea 1956/-510, lowercase-weighted average width
    against Arial / Liberation Sans), so headings do not shift when the web font arrives. */
+@font-face { font-family:'Source Sans 3 Fallback'; src:local('Arial'), local('ArialMT'), local('Liberation Sans'); size-adjust:93.76%; ascent-override:109.21%; descent-override:42.66%; line-gap-override:0%; }
 @font-face { font-family:'Fraunces Fallback'; src:local('Arial'), local('ArialMT'), local('Liberation Sans'); size-adjust:114.92%; ascent-override:85.10%; descent-override:22.19%; line-gap-override:0%; }
 
 html[data-look] {
