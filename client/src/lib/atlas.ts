@@ -50,13 +50,16 @@ export const verifiedPlaces: VerifiedPlace[] = atlasPlaces.flatMap((p) => {
 
 export const countryName = (c: Country) => (c === 'CA' ? 'Canada' : 'United States');
 
-// $309.5M, C$21.59M, $2.27M: millions, currency always shown.
-// Precise form for ledgers ($309.51M); compact form for the map, matching the original atlas ($1094M, $45.0M).
+// $309.5M, C$21.59M, $2.27M: millions, currency always shown. A billion or more reads in
+// billions ($1.70B, not $1704M), so no figure looks capped at "1000M".
+// Precise form for ledgers ($309.51M, $1.704B); compact form for the map ($45.0M, $1.70B).
 export function formatMoney(amount: number, currency: Currency, approximate = false, compact = false) {
-  const prefix = currency === 'CAD' ? 'C$' : '$';
+  const prefix = `${approximate ? '~' : ''}${currency === 'CAD' ? 'C$' : '$'}`;
   const millions = amount / 1_000_000;
   const digits = compact ? (millions >= 100 ? 0 : millions >= 1 ? 1 : 2) : (millions >= 100 ? 1 : 2);
-  return `${approximate ? '~' : ''}${prefix}${millions.toFixed(digits)}M`;
+  const inMillions = millions.toFixed(digits);
+  if (Number(inMillions) >= 1000) return `${prefix}${(millions / 1000).toFixed(compact ? 2 : 3)}B`;
+  return `${prefix}${inMillions}M`;
 }
 export const figureMoney = (f: Figure) => formatMoney(f.amount, f.currency, f.approximate, true);
 
