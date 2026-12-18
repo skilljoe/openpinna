@@ -1,4 +1,4 @@
-// Motion for the redesign previews. Only runs when <html data-look> is set (see public/look.js),
+// Motion for the Daylight design. Only runs when <html data-look> is set (client/index.html),
 // after React has hydrated, and never when the visitor prefers reduced motion.
 // Everything it writes is on <html> or is a class React does not manage, so hydration is unaffected.
 

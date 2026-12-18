@@ -1,11 +1,11 @@
-/* Look C, "Daylight": the lightest and airiest. Sage-tinted neutrals, a soft rounded serif,
+/* Daylight: the lightest and airiest. Sage-tinted neutrals, a soft rounded serif,
    no dark bands above the footer, and (as a deliberate alternative to the gradient glow) a calm
    solid ink pill button that only glows on hover. */
 html[data-look="daylight"] {
   --t-bg:#f6f5f0; --t-bg-alt:#ebeee6; --t-surface:#fdfdfa; --t-field:#fafaf6;
   --t-ink:#1e2320; --t-muted:#5b625d; --t-line:rgba(40,55,45,.13);
   --t-accent:#5a46a6; --t-accent-2:#b0679b; --t-focus:rgba(90,70,166,.14);
-  --t-serif:'Fraunces Variable','Fraunces',Georgia,serif;
+  --t-serif:'Fraunces Variable','Fraunces','Fraunces Fallback',Georgia,serif;
   --t-display-weight:380; --t-display-tracking:-.02em; --t-em-style:italic; --t-em-weight:350;
   --t-radius:28px; --t-radius-sm:18px; --t-radius-xs:12px;
   --t-shadow:0 1px 2px rgba(40,55,45,.04), 0 16px 40px -24px rgba(40,55,45,.2);
@@ -18,12 +18,11 @@ html[data-look="daylight"] {
 }
 html[data-look="daylight"] :is(.button-light,.button-dark):hover { background:#2c2640; }
 html[data-look="daylight"] .site-footer .footer-label { color:#c9b8ea !important; }
-html[data-look="daylight"] :is(h1,h2) { font-variation-settings:"SOFT" 100, "WONK" 0; }
 /* Hero: light linen wash over the photograph, dark text. */
 html[data-look="daylight"] .hero-section { background:var(--t-bg); color:var(--t-ink); min-height:760px; }
 html[data-look="daylight"] .hero-image { opacity:1; }
-html[data-look="daylight"] .hero-image img { filter:saturate(.55) brightness(1.15) contrast(.9); }
-html[data-look="daylight"] .hero-scrim { background:linear-gradient(90deg,rgba(246,245,240,.97) 0%,rgba(246,245,240,.9) 42%,rgba(246,245,240,.35) 100%),linear-gradient(0deg,rgba(246,245,240,.85),transparent 45%); }
+html[data-look="daylight"] .hero-image img { filter:saturate(.82) brightness(1.04) contrast(.98); }
+html[data-look="daylight"] .hero-scrim { background:linear-gradient(90deg,rgba(246,245,240,.95) 0%,rgba(246,245,240,.86) 36%,rgba(246,245,240,.4) 58%,rgba(246,245,240,.04) 100%),linear-gradient(0deg,rgba(246,245,240,.8),transparent 26%); }
 html[data-look="daylight"] .hero-copy h1 { color:var(--t-ink); }
 html[data-look="daylight"] .hero-copy h1 em { color:var(--t-accent); }
 html[data-look="daylight"] .hero-deck { color:var(--t-muted); font-family:var(--sans); font-size:20px; line-height:1.55; }
@@ -87,5 +86,6 @@ html[data-look="daylight"] .site-footer { margin:0 12px 12px; border-radius:36px
   html[data-look="daylight"] :is(.privacy-section,.contact-section,.site-footer) { margin-left:8px; margin-right:8px; border-radius:26px; }
 }
 @media (max-width:700px) {
-  html[data-look="daylight"] .hero-scrim { background:linear-gradient(180deg,rgba(246,245,240,.9) 0%,rgba(246,245,240,.94) 60%,rgba(246,245,240,.98) 100%); }
+  html[data-look="daylight"] .hero-scrim { background:linear-gradient(180deg,rgba(246,245,240,.78) 0%,rgba(246,245,240,.88) 45%,rgba(246,245,240,.95) 100%); }
 }
+html[data-look="daylight"] .hero-annotation { padding:12px 14px; border-radius:16px; background:rgba(253,253,250,.78); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); color:var(--t-ink); }

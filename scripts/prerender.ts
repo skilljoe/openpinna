@@ -23,8 +23,8 @@ const ROOT_DIV = '<div id="root"></div>';
 if (!template.includes(ROOT_DIV)) throw new Error('index.html is missing an empty root element');
 // Preload the two Latin web fonts so headings and body text usually render in their final font
 // on first paint instead of swapping (and shifting) once the fonts arrive.
-const fontFiles = fs.readdirSync(path.join(out, 'assets')).filter((f) => /^(space-grotesk|source-sans-3)-latin-wght-normal-[\w-]+\.woff2$/.test(f));
-if (fontFiles.length !== 2) throw new Error(`Expected 2 Latin font files to preload, found ${fontFiles.length}`);
+const fontFiles = fs.readdirSync(path.join(out, 'assets')).filter((f) => /^(source-sans-3-latin-wght-normal|fraunces-latin-wght-normal|fraunces-latin-wght-italic)-[\w-]+\.woff2$/.test(f));
+if (fontFiles.length !== 3) throw new Error(`Expected 3 Latin font files to preload, found ${fontFiles.length}`);
 const fontPreloads = fontFiles.map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin>`).join('\n');
 const { render } = await import(pathToFileURL(path.join(root, 'dist/server/entry-server.js')).href) as { render: (url: string) => Promise<string> };
 

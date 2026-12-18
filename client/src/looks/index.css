@@ -1,4 +1,3 @@
+/* The Daylight design (chosen by Joey, 2026-12-18), layered over the base site styles. */
 @import "./base.css";
-@import "./ivory.css";
-@import "./dusk.css";
 @import "./daylight.css";
