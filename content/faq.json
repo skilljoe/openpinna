@@ -1,0 +1,29 @@
+{
+  "heading": "Questions people ask",
+  "items": [
+    {
+      "q": "What is OpenPinna?",
+      "a": "OpenPinna is a voice assistant that lets police officers ask what the law and their department's policy say about the situation in front of them, and answers with the source. It is built in Toronto for Canadian public safety."
+    },
+    {
+      "q": "Does OpenPinna make decisions or give legal advice?",
+      "a": "No. It is designed to make approved guidance easier to find and check. The officer stays responsible for every decision, and OpenPinna does not replace official policy, applicable law, training or professional judgment."
+    },
+    {
+      "q": "Where is data stored?",
+      "a": "Evidence System data is stored in Supabase's Canada (Central) region. The Security page lists the controls in place today and what has not been done yet."
+    },
+    {
+      "q": "How does a pilot work?",
+      "a": "A service runs a small pilot on its own policies, under its police board's rules for new AI technology: a risk assessment, privacy and human-rights review, a board report or notice, then a pilot period and public reporting. The How a pilot works page sets out each step."
+    },
+    {
+      "q": "Who is OpenPinna for?",
+      "a": "Canadian police services, police services boards, and the community, legal and municipal partners who review how public-safety technology is used."
+    },
+    {
+      "q": "How is OpenPinna different from Axon Policy Chat?",
+      "a": "Both point officers to the source policy. OpenPinna is not tied to a camera or evidence vendor, is built for Canadian law and board review, and stores Evidence System data in Canada. The comparison page sets out the differences."
+    }
+  ]
+}

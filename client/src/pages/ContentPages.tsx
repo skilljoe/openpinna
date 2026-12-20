@@ -1,10 +1,11 @@
-// Journal index, journal articles, and the Privacy, Terms and Security pages, all rendered
+// Journal index, journal articles, information pages (/platform, /pilot, comparisons, city data)
+// and the Privacy, Terms and Security pages, all rendered
 // from Markdown in /content inside the shared header and footer.
 import { ArrowLeft, FileWarning, ArrowRight } from 'lucide-react';
 import { Link, useParams } from 'wouter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
-import { journalDocs as journal, legal } from '@/lib/docs';
+import { infoPages, journalDocs as journal, legal } from '@/lib/docs';
 import type { Doc } from '@/lib/markdown';
 import { NotFound } from '@/lib/pages'; // loaded only if a slug doesn't exist
 
@@ -48,6 +49,12 @@ export function JournalArticle() {
 
 export function LegalPage({ slug }: { slug: 'privacy' | 'terms' | 'security' }) {
   const doc = legal[slug];
+  if (!doc) return <NotFound />;
+  return <Shell><Article doc={doc} /></Shell>;
+}
+
+export function InfoPage({ slug }: { slug: string }) {
+  const doc = infoPages[slug];
   if (!doc) return <NotFound />;
   return <Shell><Article doc={doc} /></Shell>;
 }

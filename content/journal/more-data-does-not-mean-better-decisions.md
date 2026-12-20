@@ -1,4 +1,7 @@
 ---
+published: 2026-12-04
+updated: 2026-12-04
+author: OpenPinna
 title: "More Data Does Not Always Mean Better Decisions"
 slug: more-data-does-not-mean-better-decisions
 series: Data & Public Safety · 03

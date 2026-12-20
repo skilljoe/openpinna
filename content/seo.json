@@ -6,21 +6,113 @@
     "name": "OpenPinna",
     "url": "https://openpinna.ca",
     "logo": "https://openpinna.ca/brand/openpinna-mark.png",
-    "description": "Public-interest technology that helps officers make better-informed decisions and helps communities get fairer, more consistent outcomes.",
-    "foundingLocation": { "@type": "Place", "name": "Toronto, Ontario, Canada" },
-    "founder": { "@type": "Person", "name": "Joel Callou" },
+    "description": "OpenPinna is a Toronto-built voice assistant that lets police officers ask what the law and their department's policy say about the situation in front of them, and answers with the source. It also runs an invite-only Evidence System with Canadian data storage.",
+    "foundingLocation": {
+      "@type": "Place",
+      "name": "Toronto, Ontario, Canada"
+    },
+    "founder": {
+      "@type": "Person",
+      "name": "Joel Callou",
+      "url": "https://openpinna.ca/about#founder"
+    },
     "email": "hello@openpinna.ca",
-    "sameAs": ["https://www.linkedin.com/company/openpinna", "https://vimeo.com/946742789"]
+    "sameAs": [
+      "https://www.linkedin.com/company/openpinna",
+      "https://vimeo.com/946742789",
+      "https://github.com/skilljoe/openpinna"
+    ],
+    "slogan": "Better guidance for officers. Greater trust for communities.",
+    "areaServed": {
+      "@type": "Country",
+      "name": "Canada"
+    },
+    "knowsAbout": [
+      "Police policy guidance",
+      "Public safety technology",
+      "Digital evidence chain of custody",
+      "Responsible AI in policing"
+    ]
   },
   "routes": {
-    "/": { "title": "OpenPinna | Better guidance for officers. Greater trust for communities.", "description": "OpenPinna gives public safety professionals real-time access to the law, policy and procedures that apply, so decisions are clearer and outcomes fairer." },
-    "/about": { "title": "About OpenPinna | Founded in Toronto", "description": "Why OpenPinna exists, who founded it, and the goals behind public-interest AI guidance for public safety." },
-    "/data": { "title": "The business case for prevention | OpenPinna", "description": "Model what preventable incidents cost an agency, using public records and your own inputs, with every assumption visible." },
-    "/evidence": { "title": "Evidence System sign-in | OpenPinna", "description": "Secure, invite-only workspace for authorized OpenPinna users." },
-    "/journal": { "title": "Data & Public Safety journal | OpenPinna", "description": "Essays on making public safety data understandable, governed and useful." },
-    "/privacy": { "title": "Privacy Policy | OpenPinna", "description": "How OpenPinna collects, uses, protects and deletes personal information." },
-    "/terms": { "title": "Terms of Use | OpenPinna", "description": "Terms for using openpinna.ca and the OpenPinna Evidence System." },
-    "/security": { "title": "Security | OpenPinna", "description": "Access control, integrity and data protection in the OpenPinna Evidence System." }
+    "/": {
+      "title": "OpenPinna | Better guidance for officers. Greater trust for communities.",
+      "description": "OpenPinna gives public safety professionals real-time access to the law, policy and procedures that apply, so decisions are clearer and outcomes fairer.",
+      "updated": "2026-12-20"
+    },
+    "/about": {
+      "title": "About OpenPinna | Founded in Toronto",
+      "description": "Why OpenPinna exists, who founded it, and the goals behind public-interest AI guidance for public safety.",
+      "updated": "2026-12-20"
+    },
+    "/data": {
+      "title": "The business case for prevention | OpenPinna",
+      "description": "Model what preventable incidents cost an agency, using public records and your own inputs, with every assumption visible.",
+      "updated": "2026-12-05"
+    },
+    "/evidence": {
+      "title": "Evidence System sign-in | OpenPinna",
+      "description": "Secure, invite-only workspace for authorized OpenPinna users."
+    },
+    "/journal": {
+      "title": "Data & Public Safety journal | OpenPinna",
+      "description": "Essays on making public safety data understandable, governed and useful.",
+      "updated": "2026-12-04"
+    },
+    "/privacy": {
+      "title": "Privacy Policy | OpenPinna",
+      "description": "How OpenPinna collects, uses, protects and deletes personal information.",
+      "updated": "2026-12-05"
+    },
+    "/terms": {
+      "title": "Terms of Use | OpenPinna",
+      "description": "Terms for using openpinna.ca and the OpenPinna Evidence System.",
+      "updated": "2026-12-05"
+    },
+    "/security": {
+      "title": "Security | OpenPinna",
+      "description": "Access control, integrity and data protection in the OpenPinna Evidence System.",
+      "updated": "2026-12-04"
+    },
+    "/platform": {
+      "title": "What OpenPinna does | Policy guidance for police officers",
+      "description": "OpenPinna is a voice assistant that lets police officers ask what the law and their department's policy say about the situation in front of them, and answers with the source.",
+      "updated": "2026-12-20"
+    },
+    "/pilot": {
+      "title": "How an OpenPinna pilot works | Canadian police services",
+      "description": "The steps a Canadian police service takes to pilot OpenPinna, from the board's AI risk assessment to public reporting, and what OpenPinna provides at each step.",
+      "updated": "2026-12-20"
+    },
+    "/compare/axon-policy-chat": {
+      "title": "OpenPinna and Axon Policy Chat compared | OpenPinna",
+      "description": "How OpenPinna and Axon Policy Chat differ for Canadian police services: who controls the policy content, where data is stored, vendor lock-in, and the risks critics raise.",
+      "updated": "2026-12-20"
+    },
+    "/data/toronto": {
+      "title": "What police liability claims cost Toronto | OpenPinna",
+      "description": "Toronto Police Service Board general liability claims, 2021 to 2025, from the City of Toronto's own disclosure, beside official figures from five U.S. cities.",
+      "updated": "2026-12-20"
+    }
   },
-  "ogImage": { "url": "https://openpinna.ca/og/openpinna-1200x630.jpg", "width": 1200, "height": 630 }
+  "ogImage": {
+    "url": "https://openpinna.ca/og/openpinna-1200x630.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  "person": {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Joel Callou",
+    "jobTitle": "Founder",
+    "url": "https://openpinna.ca/about#founder",
+    "worksFor": {
+      "@type": "Organization",
+      "name": "OpenPinna",
+      "url": "https://openpinna.ca"
+    },
+    "sameAs": [
+      "https://x.com/joeyjamrock"
+    ]
+  }
 }

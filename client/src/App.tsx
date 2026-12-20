@@ -7,7 +7,7 @@ import { Route, Switch, useLocation } from 'wouter';
 import seo from '../../content/seo.json';
 import { applyMeta, metaFor, type SeoConfig } from '@/lib/routeMeta';
 import { journal } from '@/lib/content';
-import { AboutPage, DataPage, Home, JournalArticle, JournalIndex, LegalPage, NotFound, pageFor, preloadPublicPages } from '@/lib/pages';
+import { AboutPage, DataPage, Home, INFO_ROUTES, InfoPage, JournalArticle, JournalIndex, LegalPage, NotFound, pageFor, preloadPublicPages } from '@/lib/pages';
 
 const EvidencePortal = lazy(() => import('@/pages/EvidencePortal'));
 const EvidenceWorkspace = lazy(() => import('@/pages/EvidenceWorkspace'));
@@ -62,6 +62,10 @@ export default function App() {
       <Route path="/privacy">{() => <LegalPage slug="privacy" />}</Route>
       <Route path="/terms">{() => <LegalPage slug="terms" />}</Route>
       <Route path="/security">{() => <LegalPage slug="security" />}</Route>
+      <Route path="/platform">{() => <InfoPage slug={INFO_ROUTES['/platform']} />}</Route>
+      <Route path="/pilot">{() => <InfoPage slug={INFO_ROUTES['/pilot']} />}</Route>
+      <Route path="/compare/axon-policy-chat">{() => <InfoPage slug={INFO_ROUTES['/compare/axon-policy-chat']} />}</Route>
+      <Route path="/data/toronto">{() => <InfoPage slug={INFO_ROUTES['/data/toronto']} />}</Route>
       <Route path="/evidence" component={EvidencePortal} />
       <Route path="/evidence/workspace" component={EvidenceWorkspace} />
       <Route path="/evidence/request" component={EvidenceRequestAccess} />

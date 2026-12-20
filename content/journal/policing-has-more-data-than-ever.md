@@ -1,4 +1,7 @@
 ---
+published: 2026-12-04
+updated: 2026-12-04
+author: OpenPinna
 title: "Policing Has More Data Than Ever. The Challenge Is Making Sense of It."
 slug: policing-has-more-data-than-ever
 series: Data & Public Safety · 01

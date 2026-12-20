@@ -1,4 +1,7 @@
 ---
+published: 2026-12-04
+updated: 2026-12-04
+author: OpenPinna
 title: "From Data to Decision: What Responsible Intelligence Looks Like"
 slug: from-data-to-decision
 series: Data & Public Safety · 06

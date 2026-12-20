@@ -6,14 +6,14 @@ import { Menu, X, ArrowRight } from 'lucide-react';
 import { FilmButton } from '@/components/FilmDialog';
 
 const navItems: [string, string][] = [
-  ['Platform', '/#services'],
+  ['Platform', '/platform'],
   ['How it works', '/#how-it-works'],
   ['Impact atlas', '/#impact'],
   ['Data & business case', '/data'],
   ['Responsible AI', '/#responsible-ai'],
   ['Journal', '/journal'],
   ['About', '/about'],
-  ['Pilot program', '/#contact'],
+  ['Pilot program', '/pilot'],
 ];
 
 export function SiteHeader() {
