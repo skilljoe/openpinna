@@ -9,6 +9,7 @@ import { ImpactAtlasSection } from '@/components/ImpactAtlasSection';
 import { ContactForm } from '@/components/forms/ContactForm';
 import { FilmButton } from '@/components/FilmDialog';
 import { Link } from 'wouter';
+import faq from '../../../content/faq.json';
 
 const services = [
   { number: '01', title: 'Policy guidance at the point of need', text: 'Real-time access to approved law, policy, and procedure references when decisions are moving quickly.' },
@@ -27,7 +28,7 @@ export default function Home() {
           <div className="hero-copy">
             <p className="eyebrow light">Public-interest technology for public safety</p>
             <h1>Better guidance for officers. <em>Greater trust for communities.</em></h1>
-            <p className="hero-deck">OpenPinna gives public safety professionals real-time access to the law, policy and procedures that apply to the moment in front of them. Clearer decisions on the street mean fairer outcomes for the people they serve.</p>
+            <p className="hero-deck">OpenPinna is a voice assistant that lets police officers ask what the law and their department's policy say about the situation in front of them, and answers with the source. Clearer decisions on the street mean fairer outcomes for the people they serve.</p>
             <div className="hero-actions"><a className="button button-light" href="#contact">Book a pilot briefing <ArrowRight size={17} aria-hidden /></a><FilmButton /></div>
             <p className="hero-proof">Built in Toronto with input from legal, community and technology partners.</p>
             <div className="hero-evidence-cue"><span>PUBLIC RECORD LEDGER</span><strong>North American cities</strong><small>Official records, reported figures and estimates · each one labelled</small></div>
@@ -52,6 +53,8 @@ export default function Home() {
 
 
       <section className="community-section section-pad" id="responsible-ai"><div className="shell feature-grid reverse"><div className="feature-copy"><p className="eyebrow">Responsible AI</p><h2>Support professional judgment. Strengthen public trust.</h2><div className="evidence-chip-row"><span>Human review</span><span>Authorized sources</span><span>Clear boundaries</span></div><p>OpenPinna is not a replacement for officer judgment, official department policy, or applicable law. It is designed to make approved guidance easier to access and easier to examine.</p><a className="text-link" href="#contact">Join the OpenPinna pilot <ArrowRight size={15} aria-hidden /></a></div><div className="feature-visual"><ResponsiveImage name="community" sizes="(max-width: 900px) calc(100vw - 32px), 560px" alt="Community members reviewing a city map and data together" /><div className="feature-caption">Public record / Shared understanding</div></div></div></section>
+
+      <section className="faq-section section-pad" id="faq"><div className="shell"><div className="section-heading split-grid"><div><p className="eyebrow">Plain answers</p><h2>{faq.heading}</h2></div><p className="section-aside">More detail on <Link className="text-link" href="/platform">what OpenPinna does</Link>, <Link className="text-link" href="/pilot">how a pilot works</Link> and <Link className="text-link" href="/compare/axon-policy-chat">how it compares with Axon Policy Chat</Link>.</p></div><dl className="faq-list">{faq.items.map((f) => <div key={f.q}><dt>{f.q}</dt><dd>{f.a}</dd></div>)}</dl></div></section>
 
       <section className="contact-section section-pad" id="contact"><div className="shell contact-grid"><div><p className="eyebrow light">A clear next step</p><h2>Start a pilot conversation.</h2><p>Tell us what your department, public safety organization, or community partner is working on. Join the OpenPinna pilot or ask about the platform. We read every message and reply personally.</p><div className="contact-note"><Sparkles size={17} /><span>Do not include sensitive case evidence or confidential personal information.</span></div></div><div className="form-card"><ContactForm /></div></div></section>
     </main>

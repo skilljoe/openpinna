@@ -29,8 +29,12 @@ export const NotFound = lazyPage(() => import('@/pages/NotFound').then((m) => m.
 export const JournalIndex = lazyPage(() => contentPages().then((m) => m.JournalIndex));
 export const JournalArticle = lazyPage(() => contentPages().then((m) => m.JournalArticle));
 export const LegalPage = lazyPage(() => contentPages().then((m) => m.LegalPage));
+export const InfoPage = lazyPage(() => contentPages().then((m) => m.InfoPage));
 
-const PUBLIC_PAGES = [Home, DataPage, AboutPage, JournalIndex, JournalArticle, LegalPage, NotFound];
+// Information pages written in content/pages/*.md, by URL.
+export const INFO_ROUTES: Record<string, string> = { '/platform': 'platform', '/pilot': 'pilot', '/compare/axon-policy-chat': 'compare/axon-policy-chat', '/data/toronto': 'data/toronto' };
+
+const PUBLIC_PAGES = [Home, DataPage, AboutPage, JournalIndex, JournalArticle, LegalPage, InfoPage, NotFound];
 export const preloadPublicPages = () => Promise.all(PUBLIC_PAGES.map((p) => p.preload())).then(() => undefined);
 
 // The page component a URL renders, or undefined for Evidence System routes (loaded separately).
@@ -42,6 +46,7 @@ export function pageFor(pathname: string): LazyPage | undefined {
   if (path === '/journal') return JournalIndex;
   if (path.startsWith('/journal/')) return JournalArticle;
   if (path === '/privacy' || path === '/terms' || path === '/security') return LegalPage;
+  if (INFO_ROUTES[path]) return InfoPage;
   if (path === '/evidence' || path.startsWith('/evidence/')) return undefined;
   return NotFound;
 }

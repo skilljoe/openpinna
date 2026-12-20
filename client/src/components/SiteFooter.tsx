@@ -14,8 +14,11 @@ export function SiteFooter() {
       <nav aria-label="Explore">
         <p className="footer-label">Explore</p>
         <Link href="/#story">Our story</Link>
-        <Link href="/#services">What we build</Link>
+        <Link href="/platform">What OpenPinna does</Link>
+        <Link href="/pilot">How a pilot works</Link>
+        <Link href="/compare/axon-policy-chat">Compare with Axon Policy Chat</Link>
         <Link href="/data">Data</Link>
+        <Link href="/data/toronto">Toronto claims data</Link>
         <Link href="/journal">Journal</Link>
         <Link href="/about">About</Link>
         <Link href="/#contact">Contact</Link>

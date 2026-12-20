@@ -10,11 +10,13 @@ import { allRoutes, headTags, metaFor, type ArticleMeta, type SeoConfig } from '
 const root = path.resolve(import.meta.dirname, '..');
 const out = path.join(root, 'dist/public');
 const seo: SeoConfig = JSON.parse(fs.readFileSync(path.join(root, 'content/seo.json'), 'utf8'));
+seo.faq = JSON.parse(fs.readFileSync(path.join(root, 'content/faq.json'), 'utf8'));
 const articles: ArticleMeta[] = fs.readdirSync(path.join(root, 'content/journal')).filter((f) => f.endsWith('.md')).map((f) => {
   const raw = fs.readFileSync(path.join(root, 'content/journal', f), 'utf8');
   const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(raw)?.[1] ?? '';
   const get = (k: string) => (new RegExp(`^${k}:\\s*(.*)$`, 'm').exec(fm)?.[1] ?? '').replace(/^"(.*)"$/, '$1').trim();
-  return { slug: get('slug') || f.replace(/\.md$/, ''), title: get('title'), description: get('description') };
+  const opt = (k: string) => get(k) || undefined;
+  return { slug: get('slug') || f.replace(/\.md$/, ''), title: get('title'), description: get('description'), published: opt('published'), updated: opt('updated'), author: opt('author') };
 });
 
 const template = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
@@ -39,7 +41,7 @@ function pageModule(route: string): string | undefined {
   if (route === '/') return 'src/pages/Home.tsx';
   if (route === '/data') return 'src/pages/DataPage.tsx';
   if (route === '/about') return 'src/pages/AboutPage.tsx';
-  if (route === '/journal' || route.startsWith('/journal/') || ['/privacy', '/terms', '/security'].includes(route)) return 'src/pages/ContentPages.tsx';
+  if (route === '/journal' || route.startsWith('/journal/') || ['/privacy', '/terms', '/security', '/platform', '/pilot', '/compare/axon-policy-chat', '/data/toronto'].includes(route)) return 'src/pages/ContentPages.tsx';
   return undefined;
 }
 function modulePreloads(route: string): string {
@@ -74,11 +76,13 @@ for (const route of routes) {
   fs.writeFileSync(file, html);
 }
 
-const today = new Date().toISOString().slice(0, 10);
+// Each URL's lastmod is the date its content last changed (content/seo.json or the essay's
+// front matter), not the build date, so crawlers can trust it. A page with no date gets none.
 const indexable = routes.filter((r) => !metaFor(r, seo, articles)!.noindex);
+const lastmod = (r: string) => { const d = metaFor(r, seo, articles)!.updated; return d ? `<lastmod>${d}</lastmod>` : ''; };
 fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${indexable.map((r) => `  <url><loc>${seo.site}${r === '/' ? '/' : r}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
+${indexable.map((r) => `  <url><loc>${seo.site}${r === '/' ? '/' : r}</loc>${lastmod(r)}</url>`).join('\n')}
 </urlset>
 `);
 console.log(`prerender: wrote ${routes.length} routes, sitemap with ${indexable.length} URLs`);

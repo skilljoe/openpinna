@@ -1,4 +1,7 @@
 ---
+published: 2026-12-04
+updated: 2026-12-04
+author: OpenPinna
 title: "Why Data Governance Matters Before AI"
 slug: data-governance-before-ai
 series: Data & Public Safety · 05

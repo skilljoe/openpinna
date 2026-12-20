@@ -1,4 +1,7 @@
 ---
+published: 2026-12-04
+updated: 2026-12-04
+author: OpenPinna
 title: "Who Owns Public Safety Data?"
 slug: who-owns-public-safety-data
 series: Data & Public Safety · 04

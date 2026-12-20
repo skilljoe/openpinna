@@ -2,7 +2,7 @@
 // openpinna-markdown plugin in vite.config.ts), so the browser never downloads a Markdown parser.
 import { marked } from 'marked';
 
-export type DocMeta = { slug: string; title: string; description: string; series?: string; updated?: string; draft?: boolean };
+export type DocMeta = { slug: string; title: string; description: string; series?: string; published?: string; updated?: string; author?: string; draft?: boolean };
 export type Doc = DocMeta & { html: string };
 
 // Front matter is simple `key: value` lines between --- fences.
@@ -19,7 +19,9 @@ export function parseDoc(raw: string, fallbackSlug: string): Doc {
     title: meta.title || fallbackSlug,
     description: meta.description || '',
     series: meta.series,
+    published: meta.published,
     updated: meta.updated,
+    author: meta.author,
     draft: meta.draft === 'true' || /draft/i.test(meta.status ?? ''),
     html: marked.parse(body, { async: false, gfm: true }) as string,
   };

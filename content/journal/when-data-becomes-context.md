@@ -1,4 +1,7 @@
 ---
+published: 2026-12-04
+updated: 2026-12-04
+author: OpenPinna
 title: "When Data Becomes Context"
 slug: when-data-becomes-context
 series: Data & Public Safety · 02
