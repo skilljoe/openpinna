@@ -8,7 +8,7 @@ import { allRoutes, headTags, jsonLd, metaFor, type SeoConfig } from './routeMet
 const root = path.resolve(import.meta.dirname, '../../..');
 const seo: SeoConfig = JSON.parse(fs.readFileSync(path.join(root, 'content/seo.json'), 'utf8'));
 seo.faq = JSON.parse(fs.readFileSync(path.join(root, 'content/faq.json'), 'utf8'));
-const INFO = ['/platform', '/pilot', '/compare/axon-policy-chat', '/data/toronto'];
+const INFO = ['/platform', '/pilot', '/compare/axon-policy-chat', '/data/toronto', '/data/police-officers'];
 
 test('every information page has a Markdown file, a title, a description and a date', () => {
   const slugs = fs.readdirSync(path.join(root, 'content/pages')).map((f) => /^slug:\s*(.+)$/m.exec(fs.readFileSync(path.join(root, 'content/pages', f), 'utf8'))?.[1].trim());

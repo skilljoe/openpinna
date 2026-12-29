@@ -41,7 +41,7 @@ function pageModule(route: string): string | undefined {
   if (route === '/') return 'src/pages/Home.tsx';
   if (route === '/data') return 'src/pages/DataPage.tsx';
   if (route === '/about') return 'src/pages/AboutPage.tsx';
-  if (route === '/journal' || route.startsWith('/journal/') || ['/privacy', '/terms', '/security', '/platform', '/pilot', '/compare/axon-policy-chat', '/data/toronto'].includes(route)) return 'src/pages/ContentPages.tsx';
+  if (route === '/journal' || route.startsWith('/journal/') || ['/privacy', '/terms', '/security', '/platform', '/pilot', '/compare/axon-policy-chat', '/data/toronto', '/data/police-officers'].includes(route)) return 'src/pages/ContentPages.tsx';
   return undefined;
 }
 function modulePreloads(route: string): string {

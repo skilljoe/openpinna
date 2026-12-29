@@ -66,6 +66,7 @@ export default function App() {
       <Route path="/pilot">{() => <InfoPage slug={INFO_ROUTES['/pilot']} />}</Route>
       <Route path="/compare/axon-policy-chat">{() => <InfoPage slug={INFO_ROUTES['/compare/axon-policy-chat']} />}</Route>
       <Route path="/data/toronto">{() => <InfoPage slug={INFO_ROUTES['/data/toronto']} />}</Route>
+      <Route path="/data/police-officers">{() => <InfoPage slug={INFO_ROUTES['/data/police-officers']} />}</Route>
       <Route path="/evidence" component={EvidencePortal} />
       <Route path="/evidence/workspace" component={EvidenceWorkspace} />
       <Route path="/evidence/request" component={EvidenceRequestAccess} />

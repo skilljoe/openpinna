@@ -19,6 +19,7 @@ export function SiteFooter() {
         <Link href="/compare/axon-policy-chat">Compare with Axon Policy Chat</Link>
         <Link href="/data">Data</Link>
         <Link href="/data/toronto">Toronto claims data</Link>
+        <Link href="/data/police-officers">Police officers by province</Link>
         <Link href="/journal">Journal</Link>
         <Link href="/about">About</Link>
         <Link href="/#contact">Contact</Link>
