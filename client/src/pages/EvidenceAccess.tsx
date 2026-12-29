@@ -4,6 +4,7 @@ import { Link, useLocation } from 'wouter';
 import { ArrowLeft, ArrowUpRight, ShieldCheck, ArrowRight } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { Turnstile, submitForm } from '@/components/forms/Turnstile';
+import { shake } from '@/lib/shake';
 import { updatePassword } from '@/lib/evidenceApi';
 import { SUPPORT_EMAIL } from '@/lib/site';
 
@@ -32,8 +33,8 @@ export function EvidenceRequestAccess() {
   return <PortalFrame title="Request access.">
     <div className="login-top"><div><p className="eyebrow">Authorized organizations only</p><h2>{state === 'sent' ? 'Request received' : 'Tell us who you are'}</h2></div></div>
     {state === 'sent'
-      ? <p className="login-message" role="status">Thank you. We confirm every request with your organization before an account is created, usually within 3 business days. You'll get an invitation email from OpenPinna when it's ready.</p>
-      : <form onSubmit={onSubmit}>
+      ? <p className="login-message rise-in" role="status">Thank you. We confirm every request with your organization before an account is created, usually within 3 business days. You'll get an invitation email from OpenPinna when it's ready.</p>
+      : <form onSubmit={onSubmit} onInvalid={(e) => shake(e.target as Element)}>
         <label>Full name<input required autoComplete="name" value={form.name} onChange={set('name')} maxLength={200} /></label>
         <label>Work email<input required type="email" autoComplete="email" value={form.email} onChange={set('email')} maxLength={320} /></label>
         <label>Organization<input required autoComplete="organization" value={form.organization} onChange={set('organization')} maxLength={200} /></label>
@@ -41,8 +42,8 @@ export function EvidenceRequestAccess() {
         <label>Why do you need access?<textarea rows={3} value={form.reason} onChange={set('reason')} maxLength={2000} /></label>
         <label className="hp-field" aria-hidden="true" inert>Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} /></label>
         <Turnstile onToken={setToken} resetKey={reset} />
-        <button className="button button-dark" type="submit" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send request'} <ArrowRight size={16} aria-hidden /></button>
-        {error && <p className="login-message" role="alert">{error}</p>}
+        <button className={`button button-dark${state === 'sending' ? ' is-sending' : ''}`} type="submit" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send request'} <ArrowRight size={16} aria-hidden /></button>
+        {error && <p key={reset} className="login-message shake-in" role="alert">{error}</p>}
       </form>}
   </PortalFrame>;
 }
