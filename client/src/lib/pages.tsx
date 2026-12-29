@@ -32,7 +32,7 @@ export const LegalPage = lazyPage(() => contentPages().then((m) => m.LegalPage))
 export const InfoPage = lazyPage(() => contentPages().then((m) => m.InfoPage));
 
 // Information pages written in content/pages/*.md, by URL.
-export const INFO_ROUTES: Record<string, string> = { '/platform': 'platform', '/pilot': 'pilot', '/compare/axon-policy-chat': 'compare/axon-policy-chat', '/data/toronto': 'data/toronto' };
+export const INFO_ROUTES: Record<string, string> = { '/platform': 'platform', '/pilot': 'pilot', '/compare/axon-policy-chat': 'compare/axon-policy-chat', '/data/toronto': 'data/toronto', '/data/police-officers': 'data/police-officers' };
 
 const PUBLIC_PAGES = [Home, DataPage, AboutPage, JournalIndex, JournalArticle, LegalPage, InfoPage, NotFound];
 export const preloadPublicPages = () => Promise.all(PUBLIC_PAGES.map((p) => p.preload())).then(() => undefined);

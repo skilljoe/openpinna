@@ -93,6 +93,11 @@
       "title": "What police liability claims cost Toronto | OpenPinna",
       "description": "Toronto Police Service Board general liability claims, 2021 to 2025, from the City of Toronto's own disclosure, beside official figures from five U.S. cities.",
       "updated": "2026-12-20"
+    },
+    "/data/police-officers": {
+      "title": "Police officers in Canada by province, 2025 | OpenPinna",
+      "description": "Police officers per 100,000 people in every province and territory, the change since 2023, and national police spending, from Statistics Canada's 2025 release.",
+      "updated": "2026-12-29"
     }
   },
   "ogImage": {
