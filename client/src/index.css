@@ -499,3 +499,21 @@ p { color:var(--muted); }
 .faq-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:28px 40px; margin:32px 0 0; }
 .faq-list dt { font-weight:600; font-size:18px; margin:0 0 8px; color:var(--ink); }
 .faq-list dd { margin:0; font-size:16px; line-height:1.6; color:#2b2d36; }
+
+/* Form feedback on the contact and access-request forms: a field or message that needs attention gives one short
+   shake, a sending button gets a soft sheen, and the success tick draws in. Movement is skipped with reduced motion.
+   The contact form's error text and button were light-on-white inside the white form card; they now read clearly. */
+.form-card .form-error { color:#b42318; }
+.button.is-sending { position:relative; overflow:hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .is-shaking, .shake-in { animation:op-shake .45s var(--ease); }
+  .button.is-sending::after { content:''; position:absolute; inset:0; background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%); transform:translateX(-100%); animation:op-sheen 1.3s ease-in-out infinite; pointer-events:none; }
+  .form-success, .rise-in { animation:op-rise .5s var(--ease) both; }
+  .success-icon { animation:op-pop .5s var(--ease) .1s both; }
+  .success-icon svg path { stroke-dasharray:24; stroke-dashoffset:24; animation:op-draw .4s var(--ease) .35s forwards; }
+}
+@keyframes op-shake { 0%,100% { transform:none; } 18% { transform:translateX(-6px); } 36% { transform:translateX(5px); } 54% { transform:translateX(-3px); } 72% { transform:translateX(1.5px); } }
+@keyframes op-sheen { to { transform:translateX(100%); } }
+@keyframes op-rise { from { opacity:0; transform:translateY(10px); } }
+@keyframes op-pop { from { opacity:0; transform:scale(.6); } 60% { opacity:1; transform:scale(1.1); } to { transform:scale(1); } }
+@keyframes op-draw { to { stroke-dashoffset:0; } }
