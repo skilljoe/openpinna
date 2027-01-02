@@ -24,6 +24,10 @@
     {
       "q": "How is OpenPinna different from Axon Policy Chat?",
       "a": "Both point officers to the source policy. OpenPinna is not tied to a camera or evidence vendor, is built for Canadian law and board review, and stores Evidence System data in Canada. The comparison page sets out the differences."
+    },
+    {
+      "q": "Is OpenPinna a registered company?",
+      "a": "OpenPinna Inc., the corporation first set up for OpenPinna, has been dissolved. OpenPinna itself is still operating, as an independent Toronto venture run directly by its founder, Joel Callou."
     }
   ]
 }
